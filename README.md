@@ -10,3 +10,4 @@
 - `assets/gazjava-crm.js` — клиент Supabase Auth, Data API, Storage и Realtime.
 - `supabase/schema.sql` — базовая схема CRM.
 - `supabase/specialists_migration.sql` — миграция динамического каталога и хранилища фотографий.
+- `supabase/specialist_comments_migration.sql` — комментарии с обязательной премодерацией администратора.

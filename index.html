@@ -148,6 +148,28 @@
     .expert-description { color: var(--muted); font-size: 11px; line-height: 1.45; }
     .empty-experts { grid-column: 1 / -1; padding: 28px 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--muted); text-align: center; font-size: 13px; }
     .expert-choose { width: 100%; margin-top: 5px; font-size: 11px; padding: 9px 10px; }
+    .expert-comments { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 9px; }
+    .expert-comments-toggle { width: 100%; border: 0; background: transparent; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--forest-2); font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; text-align: left; }
+    .expert-comments-toggle:hover { color: var(--terracotta); }
+    .expert-comments-toggle span:last-child { color: var(--muted); font-weight: 650; }
+    .expert-comments-panel { display: grid; gap: 10px; padding-top: 8px; }
+    .expert-comments-panel[hidden] { display: none; }
+    .expert-comment-list { display: grid; gap: 8px; }
+    .expert-comment { border-radius: 11px; background: #f7f8f3; padding: 9px 10px; }
+    .expert-comment-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .expert-comment-head strong { color: var(--forest); font-size: 11px; }
+    .expert-comment-head time { color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .expert-comment p { margin: 5px 0 0; color: #53645a; font-size: 11px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .expert-comments-empty { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .expert-comment-form { display: grid; gap: 7px; border-top: 1px solid var(--line); padding-top: 9px; }
+    .expert-comment-form label { color: var(--forest-2); font-size: 10px; font-weight: 750; }
+    .expert-comment-form input, .expert-comment-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
+    .expert-comment-form textarea { min-height: 72px; resize: vertical; }
+    .expert-comment-form .btn { width: 100%; min-height: 38px; font-size: 11px; padding: 8px 10px; }
+    .expert-comment-feedback { margin: 0; color: var(--green); font-size: 10px; line-height: 1.4; }
+    .expert-comment-feedback.error { color: var(--red); }
+    .comment-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+    .expert-comment-policy { color: var(--muted); font-size: 9px; line-height: 1.4; }
     .package-list li { line-height: 1.55; }
     .package-desc { min-height: 0; }
     .package-price { font-family: inherit; font-weight: 850; letter-spacing: -.04em; }
@@ -537,7 +559,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/config.js"></script>
-  <script src="assets/gazjava-crm.js"></script>
+  <script src="assets/gazjava-crm.js?v=comments-moderation-1"></script>
   <script>
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
@@ -564,15 +586,38 @@
     function formatExpertPrice(value) {
       return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Number(value) || 0)} ₽`;
     }
+    let expertGalleryRefreshPending = false;
+    function formatExpertCommentDate(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      return new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+    }
     async function refreshExpertGallery() {
       const gallery = document.getElementById('expertsGallery');
       if (!gallery || !window.GazJavaCRM) return;
+      if (gallery.contains(document.activeElement) && document.activeElement.closest('.expert-comment-form')) {
+        expertGalleryRefreshPending = true;
+        return;
+      }
+      expertGalleryRefreshPending = false;
       gallery.innerHTML = '<div class="empty-experts">Загружаем каталог специалистов…</div>';
       try {
         const specialists = await window.GazJavaCRM.getSpecialists(false);
         if (!specialists.length) {
           gallery.innerHTML = '<div class="empty-experts">Сейчас нет доступных специалистов. Уточните возможность записи через форму.</div>';
           return;
+        }
+        let approvedComments = [];
+        try {
+          approvedComments = await window.GazJavaCRM.getApprovedSpecialistComments(specialists.map(person => person.id));
+        } catch (commentError) {
+          console.warn('Не удалось загрузить опубликованные комментарии:', commentError);
+        }
+        const commentsBySpecialist = new Map();
+        for (const comment of approvedComments) {
+          const group = commentsBySpecialist.get(comment.specialist_id) || [];
+          group.push(comment);
+          commentsBySpecialist.set(comment.specialist_id, group);
         }
         gallery.innerHTML = specialists.map(person => {
           const name = escapeExpertHtml(person.name);
@@ -581,7 +626,14 @@
           const safeImageUrl = escapeExpertHtml(imageUrl);
           const extras = escapeExpertHtml(person.extras_note || 'По допам — по договорённости');
           const price = Number(person.classic_price) || 0;
-          return `<article class="expert-photo-card">
+          const comments = commentsBySpecialist.get(person.id) || [];
+          const commentMarkup = comments.slice(0, 3).map(comment => `
+            <article class="expert-comment">
+              <div class="expert-comment-head"><strong>${escapeExpertHtml(comment.author_name)}</strong><time datetime="${escapeExpertHtml(comment.created_at)}">${escapeExpertHtml(formatExpertCommentDate(comment.created_at))}</time></div>
+              <p>${escapeExpertHtml(comment.body)}</p>
+            </article>`).join('');
+          const moreMarkup = comments.length > 3 ? `<p class="expert-comments-empty">Показаны последние 3 из ${comments.length} комментариев.</p>` : '';
+          return `<article class="expert-photo-card" data-expert-card="${escapeExpertHtml(person.id)}">
             <img src="${safeImageUrl}" alt="Фотография специалиста: ${name}" loading="lazy" decoding="async">
             <div class="expert-photo-caption">
               <strong class="expert-name">${name}</strong>
@@ -589,6 +641,20 @@
               ${extras ? `<small class="expert-extras">${extras}</small>` : ''}
               ${description}
               <button class="btn btn-light expert-choose" type="button" data-specialist-name="${name}" data-price="${price}" data-extras="${extras}">Выбрать специалиста</button>
+              <section class="expert-comments" aria-label="Комментарии о специалисте">
+                <button class="expert-comments-toggle" type="button" aria-expanded="false"><span>Комментарии (${comments.length})</span><span>Показать / скрыть</span></button>
+                <div class="expert-comments-panel" hidden>
+                  <div class="expert-comment-list">${commentMarkup || '<p class="expert-comments-empty">Опубликованных комментариев пока нет. Вы можете оставить первый.</p>'}${moreMarkup}</div>
+                  <form class="expert-comment-form" data-specialist-id="${escapeExpertHtml(person.id)}">
+                    <label>Ваше имя или псевдоним<input name="authorName" minlength="2" maxlength="60" autocomplete="nickname" required placeholder="Как к вам обращаться"></label>
+                    <label>Комментарий<textarea name="body" minlength="5" maxlength="1200" required placeholder="Поделитесь впечатлением"></textarea></label>
+                    <div class="comment-honeypot" aria-hidden="true"><label>Оставьте это поле пустым<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                    <button class="btn btn-primary" type="submit">Отправить на модерацию</button>
+                    <p class="expert-comment-feedback" role="status" aria-live="polite"></p>
+                    <small class="expert-comment-policy">Комментарий станет виден всем посетителям только после проверки администратором. Не указывайте телефоны, адреса и другие личные данные.</small>
+                  </form>
+                </div>
+              </section>
             </div>
           </article>`;
         }).join('');
@@ -604,8 +670,32 @@
         console.info('Каталог будет обновлён при следующей загрузке страницы:', error.message);
       });
       window.addEventListener('pagehide', () => galleryController.abort(), { once: true });
+      if (window.GazJavaCRM?.subscribeSpecialistComments) {
+        window.GazJavaCRM.subscribeSpecialistComments(() => refreshExpertGallery(), galleryController.signal).catch(error => {
+          console.info('Комментарии будут обновлены при следующей проверке:', error.message);
+        });
+      }
+      const publicCommentsPoll = setInterval(() => {
+        if (document.visibilityState === 'visible') refreshExpertGallery();
+      }, 60000);
+      window.addEventListener('pagehide', () => clearInterval(publicCommentsPoll), { once: true });
     }
+    document.getElementById('expertsGallery')?.addEventListener('focusout', event => {
+      if (!event.target.closest('.expert-comment-form')) return;
+      setTimeout(() => {
+        const gallery = document.getElementById('expertsGallery');
+        if (expertGalleryRefreshPending && !document.activeElement?.closest('.expert-comment-form')) refreshExpertGallery();
+      }, 0);
+    });
     document.getElementById('expertsGallery')?.addEventListener('click', event => {
+      const commentsToggle = event.target.closest('.expert-comments-toggle');
+      if (commentsToggle) {
+        const panel = commentsToggle.parentElement.querySelector('.expert-comments-panel');
+        const expanded = commentsToggle.getAttribute('aria-expanded') === 'true';
+        commentsToggle.setAttribute('aria-expanded', String(!expanded));
+        panel.hidden = expanded;
+        return;
+      }
       const button = event.target.closest('.expert-choose');
       if (!button) return;
       const name = button.dataset.specialistName || '';
@@ -615,6 +705,36 @@
       document.getElementById('details').value = `Интересует беседа со специалистом: ${name}.${price}${extras} Прошу связаться для уточнения даты и условий.`;
       document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
       document.getElementById('name').focus({ preventScroll: true });
+    });
+
+    document.getElementById('expertsGallery')?.addEventListener('submit', async event => {
+      const form = event.target.closest('.expert-comment-form');
+      if (!form) return;
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = form.querySelector('.expert-comment-feedback');
+      const formData = new FormData(form);
+      const oldLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Отправляем…';
+      feedback.classList.remove('error');
+      feedback.textContent = '';
+      try {
+        await window.GazJavaCRM.submitSpecialistComment({
+          specialistId: form.dataset.specialistId,
+          authorName: formData.get('authorName'),
+          body: formData.get('body'),
+          website: formData.get('website')
+        });
+        form.reset();
+        feedback.textContent = 'Спасибо! Комментарий отправлен на проверку. После одобрения он появится в карточке.';
+      } catch (error) {
+        feedback.classList.add('error');
+        feedback.textContent = error?.message || 'Не удалось отправить комментарий. Попробуйте позже.';
+      } finally {
+        button.disabled = false;
+        button.textContent = oldLabel;
+      }
     });
 
     document.getElementById('bookingForm').addEventListener('submit', async event => {

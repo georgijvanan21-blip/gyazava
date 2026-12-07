@@ -201,6 +201,9 @@
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'specialists' }, payload => {
           onEvent({ type: 'specialists_changed', payload });
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'specialist_comments' }, payload => {
+          onEvent({ type: 'specialist_comment_changed', payload });
         });
       signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
       return new Promise((resolve, reject) => {
@@ -340,6 +343,73 @@
         channel.subscribe(status => {
           if (status === 'SUBSCRIBED') resolve();
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`Supabase Realtime специалистов: ${status}`));
+        });
+      });
+    },
+    getApprovedSpecialistComments: async specialistIds => {
+      const ids = Array.isArray(specialistIds) ? specialistIds.filter(Boolean).slice(0, 100) : [];
+      if (!ids.length) return [];
+      const { data, error } = await db.from('specialist_comments')
+        .select('id,specialist_id,author_name,body,created_at')
+        .eq('status', 'approved')
+        .in('specialist_id', ids)
+        .order('created_at', { ascending: false })
+        .limit(500);
+      throwIf(error);
+      return data || [];
+    },
+    submitSpecialistComment: async payload => {
+      // Honeypot: accept silently so simple automated form fillers do not learn the field name.
+      if (String(payload?.website || '').trim()) return { accepted: true };
+      const specialistId = String(payload?.specialistId || '').trim();
+      const authorName = String(payload?.authorName || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+      const body = String(payload?.body || '').trim().slice(0, 1200);
+      if (!specialistId) throw new Error('Не выбран специалист. Обновите страницу.');
+      if (authorName.length < 2) throw new Error('Укажите имя или псевдоним (не менее 2 символов).');
+      if (body.length < 5) throw new Error('Комментарий должен содержать не менее 5 символов.');
+      if (body.length > 1200) throw new Error('Комментарий слишком длинный.');
+      const { error } = await db.from('specialist_comments').insert({
+        specialist_id: specialistId,
+        author_name: authorName,
+        body
+        // status is intentionally omitted: PostgreSQL always assigns `pending`.
+      });
+      throwIf(error);
+      return { accepted: true, moderated: true };
+    },
+    getSpecialistCommentsForModeration: async status => {
+      await currentAuthUser();
+      let query = db.from('specialist_comments')
+        .select('id,specialist_id,author_name,body,status,created_at,moderated_at')
+        .order('created_at', { ascending: false }).limit(1000);
+      if (['pending', 'approved', 'rejected'].includes(status)) query = query.eq('status', status);
+      const { data, error } = await query;
+      throwIf(error);
+      return data || [];
+    },
+    moderateSpecialistComment: async (id, status) => {
+      if (!['approved', 'rejected'].includes(status)) throw new Error('Недопустимый статус модерации.');
+      await currentAuthUser();
+      const { data, error } = await db.from('specialist_comments')
+        .update({ status })
+        .eq('id', id).select('id,status').maybeSingle();
+      throwIf(error);
+      if (!data) throw new Error('Комментарий не найден или у вас нет прав на модерацию.');
+      return data;
+    },
+    deleteSpecialistComment: async id => {
+      await currentAuthUser();
+      const { error } = await db.from('specialist_comments').delete().eq('id', id);
+      throwIf(error);
+    },
+    subscribeSpecialistComments: async (onChange, signal) => {
+      const channel = db.channel(`gazjava-comments-public-${Math.random().toString(36).slice(2)}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'specialist_comments' }, payload => onChange(payload));
+      signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
+      return new Promise((resolve, reject) => {
+        channel.subscribe(status => {
+          if (status === 'SUBSCRIBED') resolve();
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`Supabase Realtime комментариев: ${status}`));
         });
       });
     },

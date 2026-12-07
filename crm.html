@@ -17,34 +17,41 @@
 </head>
 <body>
   <header class="top"><div class="wrap top-in">
-    <a class="brand" href="index.html"><img src="assets/logo-gazjava.png" alt="Логотип ООО Газява"><span>ООО «Газява»<br><small style="font-size:10px;font-weight:600;color:#78877e">CRM · SQLite</small></span></a>
+    <a class="brand" href="index.html"><img src="assets/logo-gazjava.png" alt="Логотип ООО Газява"><span>ООО «Газява»<br><small style="font-size:10px;font-weight:600;color:#78877e">CRM · Supabase</small></span></a>
     <div class="top-actions"><span class="user-label" id="userLabel"></span><a class="text-link" href="index.html">← На сайт</a><button class="btn btn-light btn-small hidden" id="logoutBtn" type="button">Выйти</button></div>
   </div></header>
   <main class="wrap">
     <section id="authView" class="panel auth-panel">
       <div class="eyebrow">Общий внутренний кабинет</div>
       <h2 id="authTitle">Подключение к CRM</h2>
-      <p id="authIntro">Проверяем доступность серверной базы данных…</p>
+      <p id="authIntro">Подключаемся к общей базе Supabase…</p>
       <form id="setupForm" class="hidden">
         <div class="field"><label for="setupKey">Одноразовый ключ первичной настройки</label><input id="setupKey" type="password" autocomplete="off" minlength="24" required></div>
-        <div class="field"><label for="setupUser">Логин администратора</label><input id="setupUser" autocomplete="username" minlength="3" maxlength="32" value="admin" required></div>
+        <div class="field"><label for="setupUser">Email администратора</label><input id="setupUser" type="email" autocomplete="email" required></div>
         <div class="field"><label for="setupPass">Пароль администратора</label><input id="setupPass" type="password" autocomplete="new-password" minlength="12" required></div>
         <div class="field"><label for="setupPass2">Повторите пароль</label><input id="setupPass2" type="password" autocomplete="new-password" minlength="12" required></div>
         <button class="btn btn-primary full" type="submit">Создать первичного администратора</button>
-        <p class="hint">Это однократная настройка для всей базы. Ключ задаётся в секретах Cloudflare Worker; пароль сохраните в надёжном месте. Минимальная длина пароля — 12 символов.</p>
+        <p class="hint">Это однократная настройка для всей базы. Ключ создаётся в Supabase SQL Editor и используется только один раз. Пароль должен содержать не менее 12 символов.</p>
       </form>
       <form id="loginForm" class="hidden">
-        <div class="field"><label for="loginUser">Имя пользователя</label><input id="loginUser" autocomplete="username" required></div>
+        <div class="field"><label for="loginUser">Email</label><input id="loginUser" type="email" autocomplete="email" required></div>
         <div class="field"><label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
         <button class="btn btn-primary full" type="submit">Войти</button>
       </form>
+      <form id="inviteForm" class="hidden">
+        <div class="field"><label for="inviteEmail">Email из приглашения</label><input id="inviteEmail" type="email" autocomplete="email" required readonly></div>
+        <div class="field"><label for="invitePass">Придумайте пароль (не менее 12 символов)</label><input id="invitePass" type="password" autocomplete="new-password" minlength="12" required></div>
+        <div class="field"><label for="invitePass2">Повторите пароль</label><input id="invitePass2" type="password" autocomplete="new-password" minlength="12" required></div>
+        <button class="btn btn-primary full" type="submit">Создать аккаунт менеджера</button>
+        <p class="hint">Ссылка-приглашение действует 7 дней и предназначена только для указанного email.</p>
+      </form>
       <div class="auth-error" id="authError" role="alert"></div>
-      <p class="hint">Учётные записи и заявки хранятся на сервере. После первичной настройки администратор сможет добавить отдельные аккаунты менеджеров.</p>
+      <p class="hint">Учётные записи и заявки хранятся в Supabase. Администратор выдаёт сотрудникам одноразовые приглашения; пароли сотрудники задают самостоятельно.</p>
     </section>
 
     <section id="dashboardView" class="dashboard">
-      <div class="page-head"><div><div class="eyebrow">Рабочее пространство</div><h1>Заявки и клиенты</h1><p class="sub">Общая база SQLite на сервере. Менеджеры видят единый список; изменения автоматически обновляются на других устройствах примерно каждые 15 секунд.</p><div class="sync-indicator"><span class="online-dot"></span><span id="syncLabel">Соединение установлено</span></div></div><button class="btn btn-light" id="refreshBtn" type="button">↻ Обновить список</button></div>
-      <div class="notice"><strong>Общая серверная база активна</strong>Заявки с сайта записываются в общую базу Cloudflare D1. Все сотрудники работают с одними данными; изменения синхронизируются примерно каждые 15 секунд. При одновременном редактировании система предупредит о конфликте.</div>
+      <div class="page-head"><div><div class="eyebrow">Рабочее пространство</div><h1>Заявки и клиенты</h1><p class="sub">Общая база Supabase. Менеджеры видят единый список; изменения автоматически обновляются на других устройствах через Realtime.</p><div class="sync-indicator"><span class="online-dot"></span><span id="syncLabel">Соединение установлено</span></div></div><button class="btn btn-light" id="refreshBtn" type="button">↻ Обновить список</button></div>
+      <div class="notice"><strong>Общая облачная база активна</strong>Заявки с сайта записываются в Supabase PostgreSQL. Все сотрудники работают с одними данными; обновления поступают через Realtime. При одновременном редактировании система предупредит о конфликте.</div>
       <div class="stats">
         <div class="panel stat"><small>Всего заявок</small><strong id="statTotal">0</strong></div><div class="panel stat"><small>Новые</small><strong id="statNew">0</strong></div><div class="panel stat"><small>В работе</small><strong id="statActive">0</strong></div><div class="panel stat"><small>Завершённые</small><strong id="statDone">0</strong></div>
       </div>
@@ -55,18 +62,19 @@
       </div>
       <p class="results-line" id="resultsLine">Загрузка…</p><div class="lead-list" id="leadList"></div>
       <section class="panel users-panel admin-only" id="usersPanel">
-        <div class="users-head"><div><h2>Учётные записи сотрудников</h2><p class="hint">Администратор создаёт отдельный логин и пароль для каждого менеджера.</p></div></div>
+        <div class="users-head"><div><h2>Учётные записи сотрудников</h2><p class="hint">Администратор выпускает одноразовую ссылку-приглашение. Сотрудник самостоятельно задаёт пароль.</p></div></div>
         <form class="user-form" id="createUserForm">
-          <div class="field"><label for="newUsername">Логин сотрудника</label><input id="newUsername" minlength="3" maxlength="32" autocomplete="off" placeholder="manager01" required></div>
-          <div class="field"><label for="newPassword">Временный пароль (от 12 символов)</label><input id="newPassword" type="password" minlength="12" autocomplete="new-password" required></div>
-          <button class="btn btn-primary" type="submit">Добавить сотрудника</button>
+          <div class="field"><label for="newUserEmail">Email сотрудника</label><input id="newUserEmail" type="email" autocomplete="off" placeholder="manager@example.com" required></div>
+          <button class="btn btn-primary" type="submit">Создать приглашение</button>
         </form>
+        <div id="inviteResult" class="notice hidden" style="margin-bottom:14px"><strong>Приглашение создано</strong><input id="inviteLink" readonly style="width:100%;padding:10px;border:1px solid #b8d2bf;border-radius:8px;margin:6px 0"><button class="btn btn-light btn-small" id="copyInviteBtn" type="button">Скопировать ссылку</button><small id="inviteExpiry"></small></div>
         <div class="user-list" id="userList"></div>
       </section>
-      <div class="footer-note">ООО «Газява» · CRM · общая база Cloudflare D1 (SQLite)</div>
+      <div class="footer-note">ООО «Газява» · CRM · Supabase PostgreSQL</div>
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/config.js"></script>
   <script src="assets/gazjava-crm.js"></script>
   <script>
@@ -88,20 +96,34 @@
 
     function setAuthMode(mode){
       authView.classList.remove('hidden');dashboardView.style.display='none';$('logoutBtn').classList.add('hidden');
-      $('setupForm').classList.toggle('hidden',mode!=='setup');$('loginForm').classList.toggle('hidden',mode!=='login');
-      $('authTitle').textContent=mode==='setup'?'Первичная настройка администратора':'Вход в CRM';
-      $('authIntro').textContent=mode==='setup'?'Создайте единственную первичную учётную запись администратора для общей базы.':'Введите свои персональные учётные данные сотрудника.';
+      $('setupForm').classList.toggle('hidden',mode!=='setup');$('loginForm').classList.toggle('hidden',mode!=='login');$('inviteForm').classList.toggle('hidden',mode!=='invite');
+      $('authTitle').textContent=mode==='setup'?'Первичная настройка администратора':mode==='invite'?'Регистрация сотрудника по приглашению':'Вход в CRM';
+      $('authIntro').textContent=mode==='setup'?'Создайте единственную учётную запись владельца общей CRM.':mode==='invite'?'Создайте личный аккаунт по одноразовой ссылке администратора.':'Введите email и пароль своей учётной записи.';
     }
 
     async function boot(){
       try{
+        if(window.GazJavaCRMInitError) throw new Error(window.GazJavaCRMInitError);
+        const inviteToken = new URLSearchParams(location.search).get('invite');
         const status=await window.GazJavaCRM.setupStatus();
-        if(window.GazJavaCRM.hasToken()){
+        if(await window.GazJavaCRM.hasSession()){
+          if(inviteToken){
+            try{const accepted=await window.GazJavaCRM.claimManagerInvite(inviteToken);history.replaceState({},'',location.pathname);showDashboard(accepted.user);return;}
+            catch(error){ if(!status.setupRequired) throw error; }
+          }
           try{const result=await window.GazJavaCRM.me();showDashboard(result.user);return;}
-          catch{window.GazJavaCRM.setToken('');}
+          catch(error){
+            if(status.setupRequired){setAuthMode('setup');showError('Аккаунт создан. Завершите первичную настройку с одноразовым ключом.');return;}
+            throw error;
+          }
+        }
+        if(inviteToken){
+          const info=await window.GazJavaCRM.inviteInfo(inviteToken);
+          $('inviteEmail').value=info.email;
+          setAuthMode('invite');return;
         }
         setAuthMode(status.setupRequired?'setup':'login');
-      }catch(error){setAuthMode('login');showError(`Не удалось подключиться к серверной CRM: ${errorText(error)} Проверьте адрес Cloudflare Worker в assets/config.js и доступность API.`);}
+      }catch(error){setAuthMode('login');showError(`Не удалось подключиться к Supabase: ${errorText(error)} Проверьте SUPABASE_URL и SUPABASE_PUBLISHABLE_KEY в assets/config.js, а также SQL-миграцию.`);}
     }
 
     function showDashboard(user){
@@ -110,8 +132,8 @@
       loadLeads(false);
       if(user.role==='admin')loadUsers();
       if(pollTimer)clearInterval(pollTimer);
-      // Проверка журнала изменений Cloudflare D1 синхронизирует сотрудников каждые 15 секунд.
-      pollTimer=setInterval(()=>{if(document.visibilityState==='visible')loadLeads(true);},30000);
+      // Supabase Realtime рассылает изменения всем активным сотрудникам.
+      pollTimer=setInterval(()=>{if(document.visibilityState==='visible')loadLeads(true);},60000);
       startRealtime();
     }
 
@@ -119,22 +141,13 @@
       if(eventController)eventController.abort();
       eventController=new AbortController();
       const signal=eventController.signal;
-      (async()=>{
-        while(!signal.aborted){
-          try{
-            await window.GazJavaCRM.subscribe(event=>{
-              if(event.type==='session_expired'){window.GazJavaCRM.setToken('');location.reload();return;}
-              if(event.type==='users_changed'){if(currentUser?.role==='admin')loadUsers();window.GazJavaCRM.me().catch(()=>{window.GazJavaCRM.setToken('');location.reload();});}
-              if(['lead_created','lead_updated','lead_deleted','leads_imported'].includes(event.type))loadLeads(true);
-              $('syncLabel').textContent=`Онлайн · изменения команды получены ${new Date().toLocaleTimeString('ru-RU')}`;
-            },signal);
-          }catch(error){
-            if(signal.aborted)break;
-            $('syncLabel').textContent=`Поток обновлений переподключается · резервная проверка активна`;
-            await new Promise(resolve=>setTimeout(resolve,2500));
-          }
-        }
-      })();
+      window.GazJavaCRM.subscribe(event=>{
+        if(event.type==='users_changed'){if(currentUser?.role==='admin')loadUsers();}
+        if(event.type==='lead_changed')loadLeads(true);
+        $('syncLabel').textContent=`Realtime · обновление ${new Date().toLocaleTimeString('ru-RU')}`;
+      },signal).catch(error=>{
+        if(!signal.aborted)$('syncLabel').textContent=`Realtime недоступен; резервная проверка активна · ${errorText(error)}`;
+      });
     }
 
     function render(){
@@ -156,14 +169,14 @@
       try{
         const fresh=await window.GazJavaCRM.getLeads();
         if(silent && $('leadList').contains(document.activeElement)){$('syncLabel').textContent=`Есть обновления; список обновится после редактирования · ${new Date().toLocaleTimeString('ru-RU')}`;return;}
-        allLeads=fresh;render();$('syncLabel').textContent=`Обновлено ${new Date().toLocaleTimeString('ru-RU')} · проверка изменений каждые 15 секунд`;
+        allLeads=fresh;render();$('syncLabel').textContent=`Обновлено ${new Date().toLocaleTimeString('ru-RU')} · Supabase Realtime подключён`;
       }catch(error){$('syncLabel').textContent=`Нет связи с сервером: ${errorText(error)}`;}
     }
 
     async function loadUsers(){
       try{
         const users=await window.GazJavaCRM.getUsers();
-        $('userList').innerHTML=users.map(u=>`<div class="user-row"><div><strong>${esc(u.username)}</strong><span class="tag">${u.role==='admin'?'Администратор':'Менеджер'}</span><span class="tag ${u.is_active?'':'off'}">${u.is_active?'Активен':'Отключён'}</span><br><small>Последний вход: ${u.last_login_at?formatDate(u.last_login_at):'ещё не входил'}</small></div>${u.role==='admin'?'':`<button class="btn btn-light btn-small toggle-user" data-id="${u.id}" data-active="${u.is_active?'1':'0'}" type="button">${u.is_active?'Отключить':'Включить'}</button>`}</div>`).join('');
+        $('userList').innerHTML=users.map(u=>`<div class="user-row"><div><strong>${esc(u.username)}</strong><span class="tag">${u.role==='admin'?'Администратор':'Менеджер'}</span><span class="tag ${u.is_active?'':'off'}">${u.is_active?'Активен':'Отключён'}</span><br><small>${u.created_at?`Создан: ${formatDate(u.created_at)}`:'Дата создания не указана'}</small></div>${u.role==='admin'?'':`<button class="btn btn-light btn-small toggle-user" data-id="${u.id}" data-active="${u.is_active?'1':'0'}" type="button">${u.is_active?'Отключить':'Включить'}</button>`}</div>`).join('');
       }catch(error){$('userList').textContent=`Не удалось загрузить список сотрудников: ${errorText(error)}`;}
     }
 
@@ -177,6 +190,16 @@
     $('loginForm').addEventListener('submit',async e=>{
       e.preventDefault();clearError();try{const result=await window.GazJavaCRM.login($('loginUser').value.trim(),$('loginPass').value);$('loginPass').value='';showDashboard(result.user);}
       catch(error){showError(errorText(error));}
+    });
+    $('inviteForm').addEventListener('submit',async e=>{
+      e.preventDefault();clearError();const password=$('invitePass').value,confirmPassword=$('invitePass2').value;
+      if(password!==confirmPassword)return showError('Пароли не совпадают.');
+      const token=new URLSearchParams(location.search).get('invite');
+      try{
+        const result=await window.GazJavaCRM.signupManager($('inviteEmail').value,password,token);
+        if(result.awaitingEmailConfirmation){showError('Аккаунт создан. Подтвердите email по письму Supabase. В ссылке подтверждения сохранено приглашение; после перехода доступ активируется автоматически.');return;}
+        $('invitePass').value='';$('invitePass2').value='';history.replaceState({},'',location.pathname);showDashboard(result.user);
+      }catch(error){showError(errorText(error));}
     });
     $('logoutBtn').addEventListener('click',async()=>{if(pollTimer)clearInterval(pollTimer);if(eventController)eventController.abort();try{await window.GazJavaCRM.logout();}catch{}location.reload();});
     $('refreshBtn').addEventListener('click',()=>loadLeads(false));$('searchInput').addEventListener('input',render);$('statusFilter').addEventListener('change',render);
@@ -201,8 +224,16 @@
     $('exportJsonBtn').addEventListener('click',async()=>{try{const leads=await window.GazJavaCRM.getLeads();download(`gazjava-leads-${dateTag()}.json`,JSON.stringify(leads,null,2),'application/json;charset=utf-8');}catch(error){alert(errorText(error));}});
     $('exportCsvBtn').addEventListener('click',async()=>{try{const leads=await window.GazJavaCRM.getLeads();const cols=[['ID','id'],['Дата создания','createdAt'],['Имя','name'],['Телефон','phone'],['Услуга','service'],['Желаемая дата','date'],['Пожелания','details'],['Статус','status'],['Заметка','note'],['Источник','source'],['Автор','createdByName']];const lines=[cols.map(c=>csvCell(c[0])).join(';'),...leads.map(l=>cols.map(c=>csvCell(l[c[1]])).join(';'))];download(`gazjava-leads-${dateTag()}.csv`,'\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8');}catch(error){alert(errorText(error));}});
     $('importBtn').addEventListener('click',()=>$('importFile').click());
-    $('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const count=await window.GazJavaCRM.importLeads(Array.isArray(data)?data:data.leads);alert(`Импортировано или обновлено заявок: ${count}`);await loadLeads(false);}catch(error){alert(`Не удалось импортировать JSON: ${errorText(error)}`);}finally{e.target.value='';}});
-    $('createUserForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('newUsername').value.trim(),password=$('newPassword').value;try{await window.GazJavaCRM.createUser(username,password);$('createUserForm').reset();await loadUsers();alert('Учётная запись сотрудника создана. Передайте сотруднику логин и пароль безопасным способом.');}catch(error){alert(errorText(error));}});
+    $('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const count=await window.GazJavaCRM.importLeads(Array.isArray(data)?data:data.leads);alert(`Импортировано заявок: ${count}`);await loadLeads(false);}catch(error){alert(`Не удалось импортировать JSON: ${errorText(error)}`);}finally{e.target.value='';}});
+    $('createUserForm').addEventListener('submit',async e=>{
+      e.preventDefault();const email=$('newUserEmail').value.trim();
+      try{
+        const invite=await window.GazJavaCRM.createUser(email);
+        $('inviteLink').value=invite.url;$('inviteExpiry').textContent=`Действует до ${formatDate(invite.expiresAt)}. Передайте ссылку только указанному сотруднику.`;
+        $('inviteResult').classList.remove('hidden');$('createUserForm').reset();await loadUsers();
+      }catch(error){alert(errorText(error));}
+    });
+    $('copyInviteBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('inviteLink').value);$('copyInviteBtn').textContent='Ссылка скопирована';}catch{ $('inviteLink').select();document.execCommand('copy');$('copyInviteBtn').textContent='Ссылка скопирована'; }});
     $('userList').addEventListener('click',async e=>{const btn=e.target.closest('.toggle-user');if(!btn)return;const active=btn.dataset.active!=='1';if(!confirm(`${active?'Включить':'Отключить'} учётную запись?`))return;try{await window.GazJavaCRM.setUserActive(btn.dataset.id,active);await loadUsers();}catch(error){alert(errorText(error));}});
     boot();
   })();

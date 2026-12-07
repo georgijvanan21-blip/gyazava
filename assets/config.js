@@ -1,8 +1,5 @@
-/*
- * Адрес Cloudflare Worker API.
- * После создания Worker замените URL ниже на реальный адрес вида:
- * https://gazjava-api.<ваш-субдомен>.workers.dev
- */
+/* Public Supabase project settings. The publishable/anon key is intended for browser use. */
 window.GAZJAVA_CONFIG = {
-  API_BASE_URL: 'https://gazjava-api.YOUR_SUBDOMAIN.workers.dev'
+  SUPABASE_URL: 'https://YOUR_PROJECT_REF.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_REPLACE_ME'
 };

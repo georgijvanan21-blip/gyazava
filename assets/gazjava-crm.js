@@ -1,141 +1,116 @@
-/*
- * ООО «Газява» — локальное хранилище псевдо-CRM.
- * Важно: IndexedDB хранится только в текущем браузере/профиле и на текущем origin.
- * Это прототип для тестирования, не серверная база и не средство защищённого хранения.
- */
+/* ООО «Газява»: клиент общей CRM на Cloudflare Workers + D1. */
 (function (global) {
   'use strict';
+  const TOKEN_KEY = 'gazjava_server_session_v2';
+  const PBKDF2_ITERATIONS = 600000;
+  const base = String(global.GAZJAVA_CONFIG?.API_BASE_URL || '').replace(/\/+$/, '');
+  let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  let lastEventId = 0;
 
-  const DB_NAME = 'gazjava_pseudo_crm';
-  const DB_VERSION = 1;
-  let dbPromise;
+  function bytesToHex(bytes) { return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  function hexToBytes(hex) { return new Uint8Array((hex.match(/.{1,2}/g) || []).map(x => parseInt(x, 16))); }
+  function randomHex(size = 16) { return bytesToHex(crypto.getRandomValues(new Uint8Array(size))); }
 
-  function openDB() {
-    if (!('indexedDB' in global)) {
-      return Promise.reject(new Error('Этот браузер не поддерживает локальную базу IndexedDB.'));
+  async function deriveVerifier(password, saltHex) {
+    if (String(password).length < 12) throw new Error('Используйте пароль не короче 12 символов.');
+    if (String(password).length > 256) throw new Error('Пароль слишком длинный.');
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, key, 256);
+    return bytesToHex(bits);
+  }
+  async function makeProof(verifierHex, nonce) {
+    const key = await crypto.subtle.importKey('raw', hexToBytes(verifierHex), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return bytesToHex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(nonce)));
+  }
+
+  async function request(path, options = {}) {
+    if (!base) throw new Error('Не настроен адрес Cloudflare Worker в assets/config.js.');
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (options.auth !== false && token) headers.Authorization = `Bearer ${token}`;
+    const response = await fetch(`${base}${path}`, {
+      method: options.method || 'GET', headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body), cache: 'no-store'
+    });
+    let payload = {};
+    try { payload = await response.json(); } catch { /* empty response */ }
+    if (!response.ok) {
+      const error = new Error(payload.error || `Ошибка сервера (${response.status}).`);
+      error.status = response.status; error.payload = payload; throw error;
     }
-    if (dbPromise) return dbPromise;
-
-    dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains('leads')) {
-          const store = db.createObjectStore('leads', { keyPath: 'id' });
-          store.createIndex('createdAt', 'createdAt', { unique: false });
-          store.createIndex('status', 'status', { unique: false });
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error('Не удалось открыть локальную базу.'));
-      request.onblocked = () => reject(new Error('База заблокирована другой вкладкой. Закройте другие вкладки сайта и повторите попытку.'));
-    });
-    return dbPromise;
+    return payload;
   }
 
-  async function transaction(storeName, mode, action) {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, mode);
-      const store = tx.objectStore(storeName);
-      let result;
+  function setToken(value) {
+    token = value || '';
+    if (token) sessionStorage.setItem(TOKEN_KEY, token);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  }
+  function wait(ms, signal) {
+    return new Promise(resolve => {
+      if (signal.aborted) return resolve();
+      const timer = setTimeout(done, ms);
+      function done() { clearTimeout(timer); signal.removeEventListener('abort', done); resolve(); }
+      signal.addEventListener('abort', done, { once: true });
+    });
+  }
+
+  async function subscribe(onEvent, signal) {
+    // D1 events are polled every 15 seconds. This keeps real-time-like team sync
+    // without requiring a paid WebSocket/Durable Objects product.
+    if (!lastEventId) {
+      const initial = await request('/api/events?since=latest');
+      lastEventId = Number(initial.latestId || 0);
+    }
+    while (!signal.aborted) {
       try {
-        result = action(store);
-      } catch (error) {
-        reject(error);
-        return;
-      }
-      tx.oncomplete = () => resolve(result && 'result' in result ? result.result : result);
-      tx.onerror = () => reject(tx.error || new Error('Ошибка операции с базой.'));
-      tx.onabort = () => reject(tx.error || new Error('Операция с базой отменена.'));
-    });
-  }
-
-  async function saveLead(lead) {
-    const record = {
-      ...lead,
-      id: String(lead.id || makeId()),
-      status: lead.status || 'Новая',
-      note: lead.note || '',
-      createdAt: lead.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    await transaction('leads', 'readwrite', store => store.put(record));
-    return record;
-  }
-
-  async function getLeads() {
-    const result = await transaction('leads', 'readonly', store => store.getAll());
-    return (result || []).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-  }
-
-  async function updateLead(id, changes) {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction('leads', 'readwrite');
-      const store = tx.objectStore('leads');
-      const get = store.get(id);
-      let updated;
-      get.onsuccess = () => {
-        if (!get.result) {
-          reject(new Error('Заявка не найдена. Возможно, она уже удалена.'));
-          tx.abort();
-          return;
+        const result = await request(`/api/events?since=${lastEventId}`);
+        for (const event of result.events || []) {
+          lastEventId = Math.max(lastEventId, Number(event.id) || 0);
+          onEvent(event);
         }
-        updated = { ...get.result, ...changes, id, updatedAt: new Date().toISOString() };
-        store.put(updated);
-      };
-      get.onerror = () => reject(get.error || new Error('Не удалось прочитать заявку.'));
-      tx.oncomplete = () => resolve(updated);
-      tx.onerror = () => reject(tx.error || new Error('Не удалось обновить заявку.'));
-      tx.onabort = () => { if (!updated) reject(tx.error || new Error('Операция отменена.')); };
-    });
-  }
-
-  async function deleteLead(id) {
-    await transaction('leads', 'readwrite', store => store.delete(id));
-  }
-
-  async function importLeads(records) {
-    if (!Array.isArray(records)) throw new Error('Файл должен содержать массив заявок JSON.');
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction('leads', 'readwrite');
-      const store = tx.objectStore('leads');
-      let imported = 0;
-      records.forEach(item => {
-        if (!item || typeof item !== 'object' || !item.id || !item.name || !item.phone) return;
-        store.put({
-          ...item,
-          id: String(item.id),
-          status: item.status || 'Новая',
-          note: item.note || '',
-          createdAt: item.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        });
-        imported += 1;
-      });
-      tx.oncomplete = () => resolve(imported);
-      tx.onerror = () => reject(tx.error || new Error('Не удалось импортировать резервную копию.'));
-    });
-  }
-
-  function makeId() {
-    const date = new Date();
-    const stamp = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('');
-    const suffix = global.crypto && crypto.getRandomValues
-      ? Array.from(crypto.getRandomValues(new Uint32Array(1)))[0].toString(36).slice(0, 5).toUpperCase()
-      : Math.random().toString(36).slice(2, 7).toUpperCase();
-    return `GZ-${stamp}-${suffix}`;
+      } catch (error) {
+        if (error.status === 401) { onEvent({ type: 'session_expired' }); return; }
+        throw error;
+      }
+      await wait(15000, signal);
+    }
   }
 
   global.GazJavaCRM = {
-    saveLead,
-    getLeads,
-    updateLead,
-    deleteLead,
-    importLeads,
-    makeId,
-    databaseName: DB_NAME
+    apiBase: base,
+    hasToken: () => !!token,
+    setToken,
+    setupStatus: () => request('/api/setup-status', { auth: false }),
+    setup: async (username, password, setupKey) => {
+      const salt = randomHex(16);
+      const passwordVerifier = await deriveVerifier(password, salt);
+      const result = await request('/api/setup', { method: 'POST', auth: false, body: { username, setupKey, passwordSalt: salt, passwordVerifier } });
+      setToken(result.token); return result;
+    },
+    login: async (username, password) => {
+      const challenge = await request(`/api/login-challenge?username=${encodeURIComponent(username)}`, { auth: false });
+      const verifier = await deriveVerifier(password, challenge.salt);
+      const proof = await makeProof(verifier, challenge.nonce);
+      const result = await request('/api/login', { method: 'POST', auth: false, body: { challengeId: challenge.challengeId, proof } });
+      setToken(result.token); return result;
+    },
+    logout: async () => { try { await request('/api/auth/logout', { method: 'POST', body: {} }); } finally { setToken(''); } },
+    me: () => request('/api/me'),
+    createLead: lead => request('/api/leads', { method: 'POST', auth: false, body: lead }),
+    getLeads: async () => (await request('/api/leads')).leads,
+    updateLead: async (id, changes, expectedUpdatedAt) => (await request(`/api/leads/${encodeURIComponent(id)}`, {
+      method: 'PATCH', body: { ...changes, expectedUpdatedAt }
+    })).lead,
+    deleteLead: id => request(`/api/leads/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    addDemoLead: async () => (await request('/api/leads/demo', { method: 'POST', body: {} })).lead,
+    importLeads: async leads => (await request('/api/leads/import', { method: 'POST', body: { leads } })).imported,
+    subscribe,
+    getUsers: async () => (await request('/api/users')).users,
+    createUser: async (username, password) => {
+      const salt = randomHex(16);
+      const passwordVerifier = await deriveVerifier(password, salt);
+      return (await request('/api/users', { method: 'POST', body: { username, passwordSalt: salt, passwordVerifier } })).user;
+    },
+    setUserActive: async (id, active) => (await request(`/api/users/${id}`, { method: 'PATCH', body: { active } })).user
   };
 })(window);

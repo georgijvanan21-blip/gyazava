@@ -1,0 +1,17 @@
+name = "gazjava-api"
+main = "worker.js"
+compatibility_date = "2026-12-07"
+workers_dev = true
+
+[vars]
+# Замените на origin GitHub Pages без имени репозитория и без завершающего слеша.
+# Пример: https://my-account.github.io
+ALLOWED_ORIGINS = "https://YOUR_GITHUB_USERNAME.github.io"
+
+# После создания базы командой `npx wrangler d1 create gazjava-crm`
+# раскомментируйте блок ниже и вставьте выданный database_id.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "gazjava-crm"
+# database_id = "ВСТАВЬТЕ_D1_DATABASE_ID"
+# migrations_dir = "migrations"

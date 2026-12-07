@@ -433,6 +433,9 @@
           </div>
         </div>
         <form class="booking-form" id="bookingForm">
+          <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+            <label for="website">Не заполняйте это поле</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <div class="form-grid">
             <div class="field"><label for="name">Как к вам обращаться</label><input id="name" name="name" placeholder="Ваше имя" required /></div>
             <div class="field"><label for="phone">Телефон или мессенджер</label><input id="phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required /></div>
@@ -442,7 +445,7 @@
           </div>
           <label class="checkline"><input type="checkbox" id="consent" required /><span>Согласен(на) на обработку контактных данных для ответа на заявку. Перед публикацией добавьте ссылку на вашу политику конфиденциальности.</span></label>
           <button class="btn btn-primary" type="submit">Подготовить заявку <span aria-hidden="true">→</span></button>
-          <div class="form-message" id="formMessage" role="status">Заявка будет сохранена в локальной тестовой базе этого браузера. Для получения заявок от посетителей с других устройств потребуется серверная интеграция.</div>
+          <div class="form-message" id="formMessage" role="status">Заявка будет передана в общую CRM ООО «Газява». После отправки менеджеры увидят её в кабинете.</div>
         </form>
       </div>
     </section>
@@ -455,6 +458,7 @@
     </div>
   </footer>
 
+  <script src="assets/config.js"></script>
   <script src="assets/gazjava-crm.js"></script>
   <script>
     const menuToggle = document.getElementById('menuToggle');
@@ -483,30 +487,32 @@
       const submitButton = form.querySelector('button[type="submit"]');
       const originalLabel = submitButton.innerHTML;
       submitButton.disabled = true;
-      submitButton.textContent = 'Сохраняем заявку…';
+      submitButton.textContent = 'Отправляем заявку…';
+      message.style.display = 'block';
+      message.textContent = 'Передаём заявку в общую базу…';
       try {
-        if (!window.GazJavaCRM) throw new Error('Модуль локальной базы не загрузился. Перезагрузите страницу.');
+        if (!window.GazJavaCRM) throw new Error('Модуль отправки не загрузился. Перезагрузите страницу.');
         const formData = new FormData(form);
         const lead = {
-          id: window.GazJavaCRM.makeId(),
           name: String(formData.get('name') || '').trim(),
           phone: String(formData.get('phone') || '').trim(),
           service: String(formData.get('service') || '').trim(),
           date: String(formData.get('date') || '').trim(),
           details: String(formData.get('details') || '').trim(),
-          status: 'Новая',
-          note: '',
           consent: document.getElementById('consent').checked,
           source: 'Сайт ООО «Газява»',
-          createdAt: new Date().toISOString()
+          website: String(formData.get('website') || '')
         };
         if (!lead.name || !lead.phone || !lead.consent) throw new Error('Заполните имя, телефон и подтвердите согласие.');
-        await window.GazJavaCRM.saveLead(lead);
-        message.textContent = `Заявка ${lead.id} сохранена в локальной базе этого браузера. Это тестовый режим: менеджер не получит её с другого устройства.`;
+        const result = await window.GazJavaCRM.createLead(lead);
+        const id = result.lead?.id || result.id || '';
+        message.textContent = id && id !== 'GZ-RECEIVED'
+          ? `Спасибо! Заявка ${id} передана в общую CRM ООО «Газява». Менеджер свяжется с вами.`
+          : 'Спасибо! Заявка принята.';
         message.style.display = 'block';
         form.reset();
       } catch (error) {
-        message.textContent = `Не удалось сохранить заявку: ${error.message}`;
+        message.textContent = `Не удалось отправить заявку: ${error.message}. Попробуйте ещё раз позднее.`;
         message.style.display = 'block';
       } finally {
         submitButton.disabled = false;

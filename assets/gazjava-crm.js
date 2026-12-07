@@ -44,6 +44,27 @@
       last_login_at: null
     };
   }
+  function mapSpecialist(row) {
+    return {
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      description: row.description || '',
+      classic_price: Number(row.classic_price || 0),
+      extras_note: row.extras_note || 'По допам — по договорённости',
+      photo_path: row.photo_path || null,
+      legacy_photo_path: row.legacy_photo_path || null,
+      display_order: Number(row.display_order || 0),
+      is_active: !!row.is_active,
+      created_at: row.created_at,
+      updated_at: row.updated_at
+    };
+  }
+  async function removeStoredSpecialistPhoto(path) {
+    if (!path) return;
+    const { error } = await db.storage.from('specialist-photos').remove([path]);
+    if (error) console.warn('Не удалось удалить временный файл фото:', error.message);
+  }
   async function currentAuthUser() {
     const { data, error } = await db.auth.getUser();
     throwIf(error);
@@ -177,6 +198,9 @@
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, payload => {
           onEvent({ type: 'users_changed', payload });
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'specialists' }, payload => {
+          onEvent({ type: 'specialists_changed', payload });
         });
       signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
       return new Promise((resolve, reject) => {
@@ -192,6 +216,132 @@
         .in('role', ['admin','manager']).order('created_at', { ascending: true });
       throwIf(error);
       return (data || []).map(mapProfile);
+    },
+    getSpecialists: async (includeInactive = false) => {
+      let query = db.from('specialists').select('*').order('display_order', { ascending: true }).order('name', { ascending: true });
+      if (!includeInactive) query = query.eq('is_active', true);
+      const { data, error } = await query;
+      throwIf(error);
+      return (data || []).map(mapSpecialist);
+    },
+    specialistPhotoUrl: specialist => {
+      if (specialist?.photo_path) {
+        return db.storage.from('specialist-photos').getPublicUrl(specialist.photo_path).data.publicUrl;
+      }
+      if (specialist?.legacy_photo_path) {
+        return new URL(`assets/${encodeURIComponent(specialist.legacy_photo_path)}`, location.href).toString();
+      }
+      return '';
+    },
+    uploadSpecialistPhoto: async file => {
+      if (!(file instanceof Blob)) throw new Error('Выберите файл изображения.');
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Поддерживаются только JPG, PNG и WebP.');
+      if (file.size > 5 * 1024 * 1024) throw new Error('Размер изображения не должен превышать 5 МБ.');
+      const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+      const path = `${Date.now()}-${randomToken().slice(0,20)}.${ext}`;
+      const { data, error } = await db.storage.from('specialist-photos').upload(path, file, {
+        cacheControl: '3600', upsert: false, contentType: file.type
+      });
+      throwIf(error);
+      return data.path;
+    },
+    createSpecialist: async specialist => {
+      await currentAuthUser();
+      const name = String(specialist.name || '').trim().slice(0,100);
+      const price = Number(specialist.classic_price);
+      if (name.length < 2) throw new Error('Имя должно содержать не менее двух символов.');
+      if (!Number.isFinite(price) || price < 0 || price > 100000000) throw new Error('Проверьте стоимость.');
+      const row = {
+        slug: `specialist-${randomToken().slice(0,16)}`,
+        name,
+        description: String(specialist.description || '').trim().slice(0,600),
+        classic_price: price,
+        extras_note: String(specialist.extras_note || '').trim().slice(0,240),
+        photo_path: specialist.photo_path || null,
+        legacy_photo_path: null,
+        display_order: Math.max(0, Math.min(100000, Math.trunc(Number(specialist.display_order) || 0))),
+        is_active: specialist.is_active !== false
+      };
+      const { data, error } = await db.from('specialists').insert(row).select('id,slug,name,description,classic_price,extras_note,photo_path,legacy_photo_path,display_order,is_active,created_at,updated_at').single();
+      if (error) { if (row.photo_path) await removeStoredSpecialistPhoto(row.photo_path); throwIf(error); }
+      return mapSpecialist(data);
+    },
+    updateSpecialist: async (id, specialist) => {
+      await currentAuthUser();
+      const { data: oldRow, error: oldError } = await db.from('specialists').select('photo_path').eq('id', id).single();
+      throwIf(oldError);
+      const patch = {
+        name: String(specialist.name || '').trim().slice(0,100),
+        description: String(specialist.description || '').trim().slice(0,600),
+        classic_price: Number(specialist.classic_price),
+        extras_note: String(specialist.extras_note || '').trim().slice(0,240),
+        display_order: Math.max(0, Math.min(100000, Math.trunc(Number(specialist.display_order) || 0))),
+        is_active: specialist.is_active !== false
+      };
+      if (Object.hasOwn(specialist, 'photo_path')) {
+        patch.photo_path = specialist.photo_path || null;
+        patch.legacy_photo_path = null;
+      }
+      if (patch.name.length < 2) throw new Error('Имя должно содержать не менее двух символов.');
+      if (!Number.isFinite(patch.classic_price) || patch.classic_price < 0 || patch.classic_price > 100000000) throw new Error('Проверьте стоимость.');
+      const { data, error } = await db.from('specialists').update(patch).eq('id', id).select('id,slug,name,description,classic_price,extras_note,photo_path,legacy_photo_path,display_order,is_active,created_at,updated_at').single();
+      if (error) {
+        if (patch.photo_path && patch.photo_path !== oldRow.photo_path) await removeStoredSpecialistPhoto(patch.photo_path);
+        throwIf(error);
+      }
+      if (oldRow.photo_path && Object.hasOwn(patch, 'photo_path') && oldRow.photo_path !== patch.photo_path) {
+        await removeStoredSpecialistPhoto(oldRow.photo_path);
+      }
+      return mapSpecialist(data);
+    },
+    setSpecialistActive: async (id, active) => {
+      await currentAuthUser();
+      const { error } = await db.from('specialists').update({ is_active: !!active }).eq('id', id);
+      throwIf(error);
+    },
+    deleteSpecialist: async id => {
+      const { data: oldRow, error: readError } = await db.from('specialists').select('photo_path').eq('id', id).single();
+      throwIf(readError);
+      const { error } = await db.from('specialists').delete().eq('id', id);
+      throwIf(error);
+      if (oldRow.photo_path) {
+        const { error: storageError } = await db.storage.from('specialist-photos').remove([oldRow.photo_path]);
+        if (storageError) console.warn('Карточка удалена, но прежнее фото не удалось удалить:', storageError.message);
+      }
+    },
+    importLegacySpecialistPhotos: async () => {
+      await currentAuthUser();
+      const specialists = await global.GazJavaCRM.getSpecialists(true);
+      let uploaded = 0;
+      const errors = [];
+      for (const specialist of specialists) {
+        if (specialist.photo_path || !specialist.legacy_photo_path) continue;
+        try {
+          const imageUrl = new URL(`assets/${encodeURIComponent(specialist.legacy_photo_path)}`, location.href);
+          const response = await fetch(imageUrl.toString());
+          if (!response.ok) throw new Error(`Не удалось загрузить исходный файл (${response.status}).`);
+          const blob = await response.blob();
+          const file = new File([blob], specialist.legacy_photo_path, { type: blob.type || 'image/webp' });
+          const path = await global.GazJavaCRM.uploadSpecialistPhoto(file);
+          const { error } = await db.from('specialists').update({ photo_path: path, legacy_photo_path: null }).eq('id', specialist.id);
+          if (error) { await removeStoredSpecialistPhoto(path); throwIf(error); }
+          uploaded += 1;
+        } catch (error) {
+          errors.push(`${specialist.name}: ${error.message}`);
+        }
+      }
+      return { uploaded, errors };
+    },
+    subscribeSpecialists: async (onChange, signal) => {
+      const channel = db.channel(`gazjava-specialists-${Math.random().toString(36).slice(2)}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'specialists' }, payload => onChange(payload));
+      signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
+      return new Promise((resolve, reject) => {
+        channel.subscribe(status => {
+          if (status === 'SUBSCRIBED') resolve();
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`Supabase Realtime специалистов: ${status}`));
+        });
+      });
     },
     createUser: async email => {
       email = String(email || '').trim().toLowerCase();

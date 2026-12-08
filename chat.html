@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120d18">
+  <meta name="description" content="Дух православной эмо-школы — открытый чат посетителей ООО Газява.">
+  <title>Дух православной эмо-школы — ООО «Газява»</title>
+  <style>
+    :root{--bg:#100c14;--panel:#1b1422;--panel2:#241a2d;--ink:#f7edf7;--muted:#b9aabc;--pink:#ff4fa3;--pink2:#ff8ac3;--violet:#9874ff;--line:rgba(255,255,255,.12);--shadow:0 24px 70px rgba(0,0,0,.4)}
+    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% 0%,rgba(152,116,255,.17),transparent 30%),radial-gradient(circle at 90% 30%,rgba(255,79,163,.12),transparent 28%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}.wrap{width:min(980px,calc(100% - 32px));margin:0 auto}.top{padding:18px 0;border-bottom:1px solid var(--line);background:rgba(16,12,20,.86);backdrop-filter:blur(16px)}.toprow{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900;letter-spacing:-.04em}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.back{color:var(--pink2);font-size:13px;font-weight:750}.hero{padding:30px 0 24px}.hero-card{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:26px;background:#17111c;box-shadow:var(--shadow)}.hero-photo{display:block;width:100%;height:clamp(230px,42vw,390px);object-fit:cover;object-position:center 42%;filter:saturate(.88) contrast(1.05)}.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,5,12,.02) 24%,rgba(10,6,14,.30) 55%,rgba(10,6,14,.94) 100%)}.hero-copy{position:absolute;left:clamp(18px,4vw,36px);right:clamp(18px,4vw,36px);bottom:22px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid rgba(255,138,195,.45);border-radius:99px;background:rgba(20,10,26,.65);color:#ffd4e9;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 14px var(--pink)}h1{margin:11px 0 4px;font-size:clamp(27px,5vw,48px);line-height:1.02;letter-spacing:-.055em;text-shadow:0 2px 24px rgba(0,0,0,.55)}h1 span{color:var(--pink2)}.subtitle{margin:0;color:#eadce9;font-size:13px;max-width:620px}.bandline{margin:11px 0 0;color:#f4a8d1;font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;padding-bottom:48px}.chatbox,.sidebox{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,rgba(36,26,45,.96),rgba(22,16,29,.97));box-shadow:var(--shadow)}.chatbox{overflow:hidden}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}.chat-head strong{font-size:14px}.online{display:flex;align-items:center;gap:7px;color:#c4f6d5;font-size:11px}.online i{width:7px;height:7px;border-radius:50%;background:#76e5a0;box-shadow:0 0 10px #76e5a0}.status{color:var(--muted);font-size:11px;padding:0 18px 10px}.messages{height:min(54vh,560px);min-height:320px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scrollbar-color:#61405f #1b1422}.msg{max-width:min(86%,650px);align-self:flex-start;border:1px solid rgba(255,255,255,.08);border-radius:14px 14px 14px 4px;padding:10px 12px;background:rgba(255,255,255,.045);overflow-wrap:anywhere}.msg.mine{align-self:flex-end;border-color:rgba(255,79,163,.28);background:rgba(255,79,163,.09);border-radius:14px 14px 4px 14px}.msg-top{display:flex;align-items:center;gap:9px;margin-bottom:4px}.msg-name{color:#ff9ac9;font-size:11px;font-weight:850}.mine .msg-name{color:#ffc1df}.msg-time{color:#907f96;font-size:10px}.msg-body{white-space:pre-wrap;font-size:13px;line-height:1.5}.msg-delete{margin-left:auto;border:0;background:transparent;color:#b9aabc;cursor:pointer;font-size:11px}.msg-delete:hover{color:#ff8a8a}.empty{margin:auto;text-align:center;color:var(--muted);font-size:13px;padding:30px}.composer{padding:15px;border-top:1px solid var(--line);background:rgba(0,0,0,.12)}.composer-grid{display:grid;grid-template-columns:180px 1fr auto;gap:9px;align-items:end}.field label{display:block;color:#c6b3cb;font-size:10px;font-weight:800;margin:0 0 5px;text-transform:uppercase;letter-spacing:.09em}.field input,.field textarea{width:100%;border:1px solid rgba(255,255,255,.15);border-radius:11px;background:#120d18;color:var(--ink);padding:11px 12px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,79,163,.12)}.field textarea{min-height:44px;max-height:140px;resize:vertical}.send{min-height:44px;padding:0 17px;border:0;border-radius:11px;background:linear-gradient(135deg,#ff4fa3,#a35eff);color:white;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(255,79,163,.2)}.send:disabled{opacity:.55;cursor:wait}.notice{min-height:19px;padding:7px 2px 0;color:#c5b5c8;font-size:11px}.notice.error{color:#ff9d9d}.sidebox{padding:17px}.sidebox h2{margin:0 0 9px;font-size:14px;color:#ff9ac9}.sidebox p,.sidebox li{color:var(--muted);font-size:12px}.sidebox ul{padding-left:17px;margin:9px 0}.sidebox li{margin:6px 0}.tag{display:inline-block;margin:4px 4px 0 0;padding:5px 8px;border:1px solid rgba(255,79,163,.3);border-radius:99px;color:#ffc6e0;font-size:10px}.foot{padding:0 0 28px;color:#796b80;text-align:center;font-size:10px}.side-link{color:var(--pink2);font-weight:800}.rules-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}@media(max-width:780px){.layout{grid-template-columns:1fr}.sidebox{order:-1}.composer-grid{grid-template-columns:1fr}.send{width:100%}.messages{height:52vh}.hero{padding-top:18px}.hero-photo{height:300px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap toprow">
+      <a class="brand" href="index.html">ООО «Газява»<small>неформальная гостиная</small></a>
+      <a class="back" href="index.html">← На главную</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-card">
+        <img class="hero-photo" src="assets/emo-chat-header.png" alt="Иисус на скейтборде над морской волной" fetchpriority="high">
+        <div class="hero-shade"></div>
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="dot"></i> digital chapel · emo community</span>
+          <h1>Дух православной <span>эмо-школы</span></h1>
+          <p class="subtitle">Место для разговоров, странных мыслей, поддержки и доброго оффтопа. Заходи под своим ником.</p>
+          <p class="bandline">в эстетике 600000000 Себя · сердца на репите</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout" aria-label="Чат и правила">
+      <section class="chatbox" aria-label="Общий чат">
+        <div class="chat-head"><strong>✦ Общая комната / все клиенты</strong><span class="online"><i></i><span id="onlineLabel">подключение</span></span></div>
+        <div class="status" id="chatStatus" role="status">Подключаемся к общей комнате…</div>
+        <div class="messages" id="messages" aria-live="polite"><div class="empty">Загружаем последние сообщения…</div></div>
+        <form class="composer" id="messageForm">
+          <div class="composer-grid">
+            <div class="field"><label for="nickname">Твой ник</label><input id="nickname" name="nickname" maxlength="28" minlength="2" autocomplete="nickname" required placeholder="Например, sad_skater"></div>
+            <div class="field"><label for="message">Сообщение</label><textarea id="message" name="message" maxlength="700" required placeholder="Напиши что-нибудь по существу или просто побудь здесь…"></textarea></div>
+            <button class="send" id="sendButton" type="submit">Отправить ↗</button>
+          </div>
+          <div class="notice" id="notice">Не публикуй телефоны, адреса, пароли и другие личные данные.</div>
+        </form>
+      </section>
+      <aside class="sidebox">
+        <h2>Правила комнаты</h2>
+        <p>Это общий публичный чат. Сообщения видны всем посетителям сайта.</p>
+        <ul>
+          <li>Уважай собеседников и не переходи на травлю.</li>
+          <li>Не публикуй чужие персональные данные.</li>
+          <li>Не размещай спам, угрозы и незаконный контент.</li>
+          <li>Не выдавай себя за другого участника.</li>
+        </ul>
+        <div class="rules-note">
+          <p>Для общения используется гостевая учётная запись Supabase. Ник сохраняется в этом браузере; пароль придумывать не нужно.</p>
+          <span class="tag">эмо · 2000s</span><span class="tag">support</span><span class="tag">без токсичности</span>
+        </div>
+        <p><a class="side-link" href="index.html">Вернуться к отдыху на даче →</a></p>
+      </aside>
+    </section>
+    <div class="foot">ООО «Газява» · Дух православной эмо-школы · публичная комната</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/gazjava-chat.js?v=1"></script>
+</body>
+</html>

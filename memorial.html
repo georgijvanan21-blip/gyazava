@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c69">
+  <meta name="description" content="Мемориальная страница памяти Владимира Вольфовича Жириновского: фотографии и музыкальный архив.">
+  <title>Мемориал имени Владимира Жириновского — ООО «Газява»</title>
+  <style>
+    :root{--blue:#123477;--blue2:#0b2557;--red:#cf202e;--white:#f7f8fb;--ink:#17243a;--muted:#66738b;--line:#dce2ed;--gold:#e7c56e}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f5f9;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+    a{color:inherit}.topbar{background:var(--blue2);color:white;position:sticky;top:0;z-index:20;box-shadow:0 6px 26px #0b255733}
+    .topbar:before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--white) 0 33.33%,var(--red) 33.33% 66.66%,#234da0 66.66%)}
+    .wrap{width:min(1160px,calc(100% - 36px));margin:auto}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:900;letter-spacing:.02em}.brand img{width:44px;height:44px;object-fit:contain;background:white;border-radius:8px;padding:4px}.brand small{display:block;color:#c7d4ee;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+    .navlinks{display:flex;gap:18px;align-items:center;font-size:13px;font-weight:700}.navlinks a{text-decoration:none;color:#e8eefb}.navlinks a:hover{color:#ffb7bd}.nav-cta{background:var(--red);color:white;text-decoration:none;padding:11px 16px;border-radius:7px;font-size:13px;font-weight:800}
+    .flag{height:8px;background:linear-gradient(90deg,#fff 0 33.33%,var(--red) 33.33% 66.66%,#1d4594 66.66%)}
+    .hero{background:radial-gradient(circle at 80% 10%,#4167a6 0,transparent 35%),linear-gradient(135deg,#102b63,#071a3e);color:white;overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;inset:auto -12% -180px 44%;height:380px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 60px #ffffff06;transform:rotate(-16deg)}
+    .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1.04fr .96fr;gap:42px;align-items:center;padding:64px 0 68px}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f5d77e;font-weight:900}.eyebrow:before{content:"";width:30px;height:3px;background:var(--red)}
+    h1{font-size:clamp(38px,6vw,72px);line-height:.98;letter-spacing:-.045em;margin:19px 0 20px;text-transform:uppercase}.hero p{font-size:17px;line-height:1.7;color:#dce6f8;max-width:570px;margin:0 0 25px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:7px;padding:14px 19px;font-weight:900;font-size:13px}.btn-red{background:var(--red);color:white;box-shadow:0 8px 0 #811522}.btn-outline{border:1px solid #ffffff65;color:#fff}
+    .hero-photo-wrap{padding:10px;border:1px solid #ffffff55;background:#ffffff10;box-shadow:18px 18px 0 #cf202e66;transform:rotate(1deg)}.hero-photo{display:block;width:100%;height:410px;object-fit:cover;object-position:center 25%;filter:saturate(.88);}
+    .hero-stamp{position:absolute;right:-16px;bottom:-17px;background:var(--red);color:#fff;padding:13px 17px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-5deg);box-shadow:0 6px 18px #0005}
+    .section{padding:64px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}.section-kicker{color:var(--red);font-weight:900;text-transform:uppercase;font-size:11px;letter-spacing:.18em}.section h2{font-size:clamp(28px,4vw,43px);color:var(--blue2);margin:8px 0 0;letter-spacing:-.035em}.section-intro{max-width:460px;color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+    .memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.photo-card{margin:0;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #17243a0d;transition:transform .2s,box-shadow .2s}.photo-card:hover{transform:translateY(-4px);box-shadow:0 15px 32px #17243a18}.photo-open{display:block;width:100%;padding:0;border:0;background:#d7deea;cursor:zoom-in;overflow:hidden}.photo-open img{display:block;width:100%;height:290px;object-fit:cover;transition:transform .35s}.photo-card:nth-child(5n+1) .photo-open img,.photo-card:nth-child(5n+2) .photo-open img,.photo-card:nth-child(5n+3) .photo-open img{object-position:center 25%}.photo-card:hover img{transform:scale(1.035)}figcaption{display:flex;align-items:center;gap:12px;padding:13px 15px;font-weight:800;color:var(--blue2);font-size:13px}.photo-index{display:grid;place-items:center;min-width:30px;height:28px;background:#e9eef8;color:var(--red);border-radius:5px;font-size:11px}
+    .music-section{background:linear-gradient(135deg,#0b2557,#173e82);color:white;padding:38px 0}.music-card{display:flex;align-items:center;gap:22px;border:1px solid #ffffff30;background:#ffffff0d;border-radius:14px;padding:22px}.music-art{width:100px;height:100px;object-fit:cover;border-radius:8px;border:3px solid #ffffff4a}.music-meta{flex:1;min-width:0}.music-meta .label{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#e9ca75;font-weight:900}.music-meta h2{margin:6px 0;font-size:22px}.music-meta p{margin:0;color:#d3dff1;font-size:13px}.music-card audio{width:min(400px,100%);accent-color:var(--red)}.music-controls{width:min(400px,100%)}.music-note{font-size:12px;color:#c6d5f1;margin-top:8px}
+    .bottom-note{padding:30px 0;color:#67758c;font-size:12px;line-height:1.6}.footer{background:#0b1c3e;color:#c6d3ea;padding:25px 0}.footer-in{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px}.footer a{color:#fff;text-decoration:none}
+    .lightbox{position:fixed;inset:0;background:#050d1deF;display:none;align-items:center;justify-content:center;padding:24px;z-index:80}.lightbox.open{display:flex}.lightbox img{max-width:min(100%,1100px);max-height:88vh;object-fit:contain;box-shadow:0 20px 70px #0008}.lightbox button{position:absolute;top:18px;right:22px;border:1px solid #ffffff66;background:#ffffff18;color:white;border-radius:999px;width:44px;height:44px;font-size:25px;cursor:pointer}
+    @media(max-width:850px){.hero-inner{grid-template-columns:1fr;gap:28px;padding:44px 0}.hero-photo{height:360px}.hero-photo-wrap{max-width:600px}.navlinks{display:none}.memory-grid{grid-template-columns:repeat(2,1fr)}.section-head{align-items:flex-start;flex-direction:column}.music-card{align-items:flex-start;flex-wrap:wrap}.music-controls{flex-basis:100%}}
+    @media(max-width:540px){.wrap{width:min(100% - 24px,1160px)}.hero-inner{padding:34px 0 42px}.hero-photo{height:300px}h1{font-size:40px}.hero p{font-size:15px}.section{padding:44px 0}.memory-grid{grid-template-columns:1fr;gap:14px}.photo-open img{height:300px}.music-card{padding:16px;gap:14px}.music-art{width:76px;height:76px}.music-meta h2{font-size:18px}.btn{width:100%}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="flag"></div>
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><img src="assets/logo-gazjava.png" alt="Логотип ООО «Газява»"><span>ООО «Газява»<small>Мемориальная страница</small></span></a>
+      <nav class="navlinks" aria-label="Навигация"><a href="index.html">Главная</a><a href="#gallery">Фотогалерея</a><a href="#music">Музыкальный архив</a><a href="crm.html">CRM</a></nav>
+      <a class="nav-cta" href="index.html">На главную ↗</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <span class="eyebrow">Памятная фотогалерея</span>
+          <h1>Мемориал<br>имени Владимира<br>Жириновского</h1>
+          <p>Фотографии из предоставленного архива и музыкальная запись, добавленная в память о Владимире Вольфовиче.</p>
+          <div class="hero-actions"><a class="btn btn-red" href="#gallery">Смотреть фотографии ↓</a><a class="btn btn-outline" href="#music">Слушать композицию ♫</a></div>
+        </div>
+        <div class="hero-photo-wrap">
+          <img class="hero-photo" src="assets/memorial/memorial-photo-01.png" alt="Портретная фотография из архива мемориала" fetchpriority="high">
+          <div class="hero-stamp">Память · Архив</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="wrap">
+        <div class="section-head"><div><span class="section-kicker">Фотографии</span><h2>Галерея памяти</h2></div><p class="section-intro">В галерею добавлены все фотографии, приложенные к запросу. Нажмите на снимок, чтобы открыть его крупнее.</p></div>
+        <div class="memory-grid">
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-01.png" aria-label="Открыть фотографию: Портрет">
+          <img src="assets/memorial/memorial-photo-01.png" alt="Портретный снимок" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">01</span><span>Портрет</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-02.png" aria-label="Открыть фотографию: Архивный портрет">
+          <img src="assets/memorial/memorial-photo-02.png" alt="Фотография из архива" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">02</span><span>Архивный портрет</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-03.png" aria-label="Открыть фотографию: Молодые годы">
+          <img src="assets/memorial/memorial-photo-03.png" alt="Ранний портрет" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">03</span><span>Молодые годы</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-04.png" aria-label="Открыть фотографию: Портрет у трибуны">
+          <img src="assets/memorial/memorial-photo-04.png" alt="Портретный снимок" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">04</span><span>Портрет у трибуны</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-05.png" aria-label="Открыть фотографию: Выступление">
+          <img src="assets/memorial/memorial-photo-05.png" alt="Кадр публичного выступления" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">05</span><span>Выступление</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-06.png" aria-label="Открыть фотографию: Встреча">
+          <img src="assets/memorial/memorial-photo-06.png" alt="Кадр встречи и выступления" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">06</span><span>Встреча</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-07.png" aria-label="Открыть фотографию: Архивный кадр">
+          <img src="assets/memorial/memorial-photo-07.png" alt="Историческая фотография" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">07</span><span>Архивный кадр</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-08.png" aria-label="Открыть фотографию: У трибуны">
+          <img src="assets/memorial/memorial-photo-08.png" alt="Кадр публичного выступления" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">08</span><span>У трибуны</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-09.png" aria-label="Открыть фотографию: Публичная встреча">
+          <img src="assets/memorial/memorial-photo-09.png" alt="Фотография с мероприятия" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">09</span><span>Публичная встреча</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <button class="photo-open" type="button" data-full="assets/memorial/memorial-photo-10.png" aria-label="Открыть фотографию: Видеоархив">
+          <img src="assets/memorial/memorial-photo-10.png" alt="Кадр из видеозаписи" loading="lazy" decoding="async">
+        </button>
+        <figcaption><span class="photo-index">10</span><span>Видеоархив</span></figcaption>
+      </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="music-section" id="music">
+      <div class="wrap">
+        <div class="music-card">
+          <img class="music-art" src="assets/memorial/memorial-photo-10.png" alt="Обложка музыкального архива">
+          <div class="music-meta"><span class="label">Музыкальный архив</span><h2>«Обратите внимание»</h2><p>В. Жириновский и «Отпетые мошенники» · запись 2004 года</p></div>
+          <div class="music-controls"><audio controls preload="metadata"><source src="assets/memorial/obratite-vnimanie-2004.mp3" type="audio/mpeg"><source src="assets/memorial/original-upload.aac" type="audio/aac">Ваш браузер не поддерживает встроенный аудиоплеер.</audio><div class="music-note">Воспроизведение запускается вручную по нажатию Play.</div></div>
+        </div>
+      </div>
+    </section>
+    <section class="bottom-note"><div class="wrap">Страница составлена из материалов, предоставленных владельцем сайта. Фотографии представлены как архивная галерея; подписи носят описательный характер.</div></section>
+  </main>
+  <footer class="footer"><div class="wrap footer-in"><span>© <span id="year"></span> ООО «Газява»</span><div><a href="index.html">Главная</a> · <a href="crm.html">CRM</a> · <a href="#gallery">Галерея</a></div></div></footer>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии"><button type="button" id="lightboxClose" aria-label="Закрыть">×</button><img id="lightboxImage" alt="Увеличенная фотография"></div>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    document.querySelectorAll('.photo-open').forEach(button => button.addEventListener('click', () => {
+      lightboxImage.src = button.dataset.full;
+      lightboxImage.alt = button.querySelector('img')?.alt || 'Фотография';
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }));
+    const closeLightbox = () => { lightbox.classList.remove('open'); lightboxImage.removeAttribute('src'); document.body.style.overflow = ''; };
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+</body>
+</html>

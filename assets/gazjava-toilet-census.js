@@ -169,6 +169,8 @@
   function initMap() {
     if (!window.L) throw new Error('Не загрузилась библиотека карты Leaflet. Проверь подключение к интернету и обнови страницу.');
     map = L.map('toiletMap', { scrollWheelZoom: true }).setView([25, 10], 2);
+    // Убираем стандартную подпись/брендинг Leaflet; атрибуция OpenStreetMap остаётся на карте.
+    map.attributionControl.setPrefix(false);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'

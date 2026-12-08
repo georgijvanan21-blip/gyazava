@@ -204,6 +204,9 @@
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'specialist_comments' }, payload => {
           onEvent({ type: 'specialist_comment_changed', payload });
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'site_content' }, payload => {
+          onEvent({ type: 'site_content_changed', payload });
         });
       signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
       return new Promise((resolve, reject) => {
@@ -412,6 +415,78 @@
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`Supabase Realtime комментариев: ${status}`));
         });
       });
+    },
+    getSiteContent: async contentKey => {
+      const allowed = ['pitbike', 'dogs', 'packages'];
+      if (!allowed.includes(String(contentKey))) throw new Error('Неизвестный блок сайта.');
+      const { data, error } = await db.from('site_content')
+        .select('content_key,content,updated_at')
+        .eq('content_key', String(contentKey)).maybeSingle();
+      throwIf(error);
+      return data ? { key: data.content_key, content: data.content, updatedAt: data.updated_at } : null;
+    },
+    getAllSiteContent: async () => {
+      const { data, error } = await db.from('site_content')
+        .select('content_key,content,updated_at')
+        .in('content_key', ['pitbike', 'dogs', 'packages']);
+      throwIf(error);
+      return Object.fromEntries((data || []).map(row => [row.content_key, { key: row.content_key, content: row.content, updatedAt: row.updated_at }]));
+    },
+    saveSiteContent: async (contentKey, content) => {
+      const allowed = ['pitbike', 'dogs', 'packages'];
+      if (!allowed.includes(String(contentKey))) throw new Error('Неизвестный блок сайта.');
+      const user = await currentAuthUser();
+      const profile = await profileFor(user);
+      if (profile.role !== 'admin') throw new Error('Редактировать содержимое сайта может только администратор.');
+      if (!content || typeof content !== 'object' || Array.isArray(content)) throw new Error('Некорректное содержимое блока.');
+      const { data, error } = await db.from('site_content')
+        .upsert({ content_key: String(contentKey), content, updated_by: user.id }, { onConflict: 'content_key' })
+        .select('content_key,content,updated_at').single();
+      throwIf(error);
+      return { key: data.content_key, content: data.content, updatedAt: data.updated_at };
+    },
+    subscribeSiteContent: async (onChange, signal) => {
+      const channel = db.channel(`gazjava-site-content-${Math.random().toString(36).slice(2)}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'site_content' }, payload => onChange(payload));
+      signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
+      return new Promise((resolve, reject) => {
+        channel.subscribe(status => {
+          if (status === 'SUBSCRIBED') resolve();
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(`Supabase Realtime содержимого сайта: ${status}`));
+        });
+      });
+    },
+    siteContentImageUrl: path => {
+      const value = String(path || '').trim();
+      if (!value) return '';
+      if (/^(https?:|data:|blob:)/i.test(value)) return value;
+      if (value.startsWith('assets/')) return new URL(value, location.href).toString();
+      return db.storage.from('site-content-media').getPublicUrl(value).data.publicUrl;
+    },
+    uploadSiteContentPhoto: async (file, folder = 'media') => {
+      const user = await currentAuthUser();
+      const profile = await profileFor(user);
+      if (profile.role !== 'admin') throw new Error('Загружать файлы может только администратор.');
+      if (!(file instanceof Blob)) throw new Error('Выберите файл изображения.');
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Поддерживаются только JPG, PNG и WebP.');
+      if (file.size > 8 * 1024 * 1024) throw new Error('Размер изображения не должен превышать 8 МБ.');
+      const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+      const safeFolder = String(folder || 'media').replace(/[^a-z0-9_-]/gi, '').slice(0, 30) || 'media';
+      const path = `${safeFolder}/${Date.now()}-${randomToken().slice(0,20)}.${ext}`;
+      const { data, error } = await db.storage.from('site-content-media').upload(path, file, {
+        cacheControl: '3600', upsert: false, contentType: file.type
+      });
+      throwIf(error);
+      return data.path;
+    },
+    deleteSiteContentPhoto: async path => {
+      const value = String(path || '').trim();
+      if (!value || value.startsWith('assets/')) return;
+      const user = await currentAuthUser();
+      const profile = await profileFor(user);
+      if (profile.role !== 'admin') throw new Error('Удалять файлы может только администратор.');
+      const { error } = await db.storage.from('site-content-media').remove([value]);
+      throwIf(error);
     },
     createUser: async email => {
       email = String(email || '').trim().toLowerCase();

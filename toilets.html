@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203d32">
+  <meta name="description" content="Перепись унитазов — общая карта пользовательских публикаций с фотографиями и описаниями.">
+  <title>Перепись унитазов 🚽 — ООО «Газява»</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root{--forest:#203d32;--forest-2:#315746;--cream:#fbf8ef;--paper:#fffdf7;--sage:#e8eee3;--line:rgba(32,61,50,.14);--muted:#6d7b72;--red:#c94335;--shadow:0 18px 48px rgba(32,61,50,.10)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--forest);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}a{color:inherit}.container{width:min(1180px,calc(100% - 40px));margin:auto}
+    .topbar{position:sticky;top:0;z-index:1000;background:rgba(251,248,239,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:850;letter-spacing:-.03em}.brand-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:var(--forest);color:#fff;font-size:21px}.nav-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#52635a}.nav-links a{text-decoration:none}.nav-links a:hover{color:var(--red)}.nav-pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:999px;background:var(--forest);color:white!important}
+    .hero{padding:54px 0 36px;background:radial-gradient(circle at 85% 12%,rgba(197,215,190,.48),transparent 29%),linear-gradient(180deg,#f6f2e7,var(--cream))}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.7);font-size:11px;font-weight:850;letter-spacing:.11em;text-transform:uppercase;color:var(--forest-2)}h1{max-width:780px;margin:17px 0 13px;font-size:clamp(38px,6vw,67px);line-height:1.02;letter-spacing:-.065em}.hero p{max-width:760px;margin:0;color:var(--muted);font-size:16px;line-height:1.7}.hero-note{display:flex;align-items:flex-start;gap:11px;max-width:790px;margin-top:22px;padding:14px 16px;border:1px solid rgba(201,67,53,.22);border-radius:15px;background:#fff8ee;color:#735b45;font-size:13px}.hero-note b{color:#8e352b}
+    .main-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr);gap:22px;align-items:start;padding:22px 0 72px}.panel{border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:19px 21px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:18px;letter-spacing:-.03em}.small-muted{color:var(--muted);font-size:12px}.map-wrap{padding:12px}.map-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 4px 12px}.map-help{font-size:12px;color:var(--muted)}#toiletMap{height:540px;width:100%;border-radius:15px;z-index:1;background:#e7eee1}.map-attribution{padding:9px 5px 1px;color:var(--muted);font-size:11px}.map-attribution a{color:var(--forest-2)}
+    .btn{min-height:42px;border:0;border-radius:999px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800;transition:.18s ease}.btn-primary{background:var(--forest);color:#fff}.btn-primary:hover{background:#355b48;transform:translateY(-1px)}.btn-secondary{background:var(--sage);color:var(--forest)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.side{display:grid;gap:18px}.form-panel{padding:21px}.form-panel h2{font-size:19px;margin:0 0 5px}.form-intro{margin:0 0 18px;color:var(--muted);font-size:12px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:12px;font-weight:800}.field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--forest);font:inherit;font-size:14px;outline:none}.field textarea{min-height:98px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:#6e9178;box-shadow:0 0 0 3px rgba(110,145,120,.15)}.location-status{padding:10px 12px;margin:0 0 13px;border-radius:12px;background:#f0f3eb;color:#586b5e;font-size:12px}.location-status.error{background:#fff0eb;color:#a33b2f}.checkbox{display:flex;align-items:flex-start;gap:9px;margin:12px 0 15px;color:#596a60;font-size:11px;line-height:1.5}.checkbox input{margin-top:3px;accent-color:var(--forest)}.privacy{padding:11px 12px;margin:0 0 15px;border-radius:12px;background:#fff6e8;color:#775d3c;font-size:11px}.form-message{display:none;margin-top:13px;padding:11px 12px;border-radius:12px;background:#edf3e9;color:#315746;font-size:12px;overflow-wrap:anywhere}.form-message.error{display:block;background:#fff0ed;color:#9e342b}.counter{font-size:12px;color:var(--muted)}.list-panel{margin-top:20px}.list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 21px;border-bottom:1px solid var(--line)}.list-head h2{margin:0;font-size:18px}.reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}.report-card{min-width:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:white}.report-image{display:block;width:100%;height:190px;object-fit:contain;background:#f2f0e8}.report-body{padding:13px}.report-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.report-name{margin:0;font-size:14px;font-weight:850;overflow-wrap:anywhere}.access-tag{flex:none;padding:4px 7px;border-radius:999px;background:#edf2e8;color:#46634e;font-size:9px;font-weight:800}.report-description{margin:8px 0;color:#58695f;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}.report-date{font-size:10px;color:#89948c}.empty{padding:30px 18px;text-align:center;color:var(--muted);font-size:13px}.loading{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+    .leaflet-popup-content{margin:12px;min-width:170px}.popup-photo{display:block;width:100%;max-width:220px;height:130px;object-fit:contain;background:#f2f0e8;border-radius:8px;margin-bottom:8px}.popup-title{margin:0 0 4px;font-size:13px;font-weight:850;color:var(--forest)}.popup-description{margin:0 0 6px;font-size:11px;color:#53645a;white-space:pre-wrap;overflow-wrap:anywhere}.popup-meta{font-size:10px;color:#7c887f}.toilet-marker{background:transparent;border:0}.toilet-marker span{display:grid;place-items:center;width:35px;height:35px;border:2px solid white;border-radius:50%;background:#203d32;box-shadow:0 3px 10px rgba(0,0,0,.24);font-size:19px}
+    footer{padding:23px 0;border-top:1px solid var(--line);color:var(--muted);font-size:11px}.footer-in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.footer-in a{font-weight:750;color:var(--forest);text-decoration:none}
+    @media(max-width:900px){.main-grid{display:flex;flex-direction:column}.main-grid>section{display:contents}.main-grid>section>.panel:first-child{order:1;width:100%}.main-grid>.side{order:2;width:100%;display:block}.main-grid>section>.list-panel{order:3;width:100%}.form-panel{margin-top:0}}
+    @media(max-width:650px){.container{width:min(100% - 28px,1180px)}.nav{min-height:64px}.nav-links{gap:9px;font-size:11px}.nav-links a:not(.nav-pill){display:none}.nav-links .nav-pill{padding:9px 12px}.hero{padding:38px 0 25px}.hero p{font-size:14px}.main-grid{padding-top:12px}.side{display:block}.form-panel{margin-top:16px}#toiletMap{height:390px}.map-tools{align-items:flex-start;flex-direction:column}.reports{grid-template-columns:1fr;padding:12px}.report-image{height:220px}.panel-head{padding:15px}.footer-in{display:block}.footer-in span{display:block;margin:4px 0}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="container nav">
+    <a class="brand" href="index.html"><span class="brand-icon">🚽</span><span>Перепись унитазов</span></a>
+    <nav class="nav-links" aria-label="Навигация"><a href="index.html">Главная</a><a href="mfc.html">Ресторан MFC</a><a class="nav-pill" href="#publish">Добавить объект ↓</a></nav>
+  </div></header>
+  <main>
+    <section class="hero"><div class="container">
+      <span class="eyebrow">🌍 Общая карта сообщества</span>
+      <h1>Перепись <em style="font-family:Georgia,serif;color:#c94335">унитазов</em></h1>
+      <p>Пользовательская карта туалетов: отметь точку, добавь фотографию и описание — публикация появится на общей карте и будет доступна другим посетителям.</p>
+      <div class="hero-note"><span aria-hidden="true">⚠️</span><span><b>Важное о приватности.</b> Координаты, фотография, подпись и описание станут общедоступными. Не публикуй точный адрес своего дома или частного санузла, если не хочешь раскрывать его другим людям. Отметка на карте сама по себе не означает, что объект открыт для посещения.</span></div>
+    </div></section>
+    <div class="container main-grid">
+      <section>
+        <div class="panel">
+          <div class="panel-head"><h2>Карта OpenStreetMap</h2><span class="counter" id="reportCount">Загружаем карту…</span></div>
+          <div class="map-wrap">
+            <div class="map-tools"><span class="map-help">Нажми на карту, чтобы выбрать место публикации.</span><button class="btn btn-secondary" id="locateBtn" type="button">◎ Определить моё местоположение</button></div>
+            <div id="toiletMap" role="application" aria-label="Карта публикаций Переписи унитазов"></div>
+            <div class="map-attribution">Карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">участники OpenStreetMap</a>. Нажмите на метку, чтобы посмотреть фото и описание.</div>
+          </div>
+        </div>
+        <div class="panel list-panel"><div class="list-head"><h2>Последние публикации</h2><span class="counter" id="listCount"></span></div><div class="reports" id="reportsList"><div class="loading">Загружаем публикации…</div></div></div>
+      </section>
+      <aside class="side" id="publish">
+        <section class="panel form-panel">
+          <h2>Добавить унитаз на карту</h2><p class="form-intro">Заполни карточку и выбери точку на карте. Публикация станет видна всем после отправки.</p>
+          <div class="location-status" id="locationStatus" role="status" aria-live="polite">Место не выбрано. Нажми на карту или определи местоположение.</div>
+          <form id="toiletForm">
+            <div class="field"><label for="toiletNickname">Как тебя подписать</label><input id="toiletNickname" name="nickname" minlength="2" maxlength="32" placeholder="Например, Сантехник-любитель" required></div>
+            <div class="field"><label for="toiletDescription">Описание</label><textarea id="toiletDescription" name="description" minlength="5" maxlength="700" placeholder="Расскажи о состоянии, особенностях и доступности объекта…" required></textarea></div>
+            <div class="field"><label for="toiletAccess">Доступ к объекту</label><select id="toiletAccess" name="access" required><option value="public">Общественный / открыт посетителям</option><option value="by_agreement">По договорённости</option><option value="private">Частный объект — не для посещения</option></select></div>
+            <div class="field"><label for="toiletPhoto">Фотография (JPG, PNG или WebP, до 8 МБ)</label><input id="toiletPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+            <div class="privacy">После публикации точка, фотография и описание будут общедоступны. Убедись, что на фото нет людей, документов и других личных данных.</div>
+            <label class="checkbox"><input id="toiletConsent" type="checkbox" required><span>Я понимаю, что сам(а) публикую выбранное местоположение, фотографию и описание в открытом доступе.</span></label>
+            <input id="websiteTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;opacity:0">
+            <button class="btn btn-primary" id="publishBtn" type="submit" style="width:100%">Опубликовать на карте 🚽</button>
+            <div class="form-message" id="formMessage" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+        <div class="small-muted" style="padding:0 5px">Для отправки публикаций используется гостевая учётная запись Supabase. Имя отображается только как выбранный псевдоним.</div>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="container footer-in"><span>ООО «Газява» · Перепись унитазов · Пользовательские публикации</span><span><a href="index.html">На главную</a> · <a href="crm.html">Вход для сотрудников</a></span></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/gazjava-toilet-census.js?v=1"></script>
+</body>
+</html>

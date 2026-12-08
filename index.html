@@ -470,6 +470,121 @@
     .package-discount-badge{display:inline-flex;align-self:flex-start;margin-top:7px;padding:4px 8px;border-radius:6px;background:#d83a2e;color:#fff;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.03em}
     .featured .package-price-old{color:#e4c8ae}
     .package-price small{margin-top:7px}
+
+
+    /* Navigation improvements: readable mobile menu and fully visible desktop links. */
+    @media (min-width: 1051px) {
+      .nav {
+        min-height: 84px;
+        gap: 12px;
+      }
+      .nav-links {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: none;
+        justify-content: center;
+        align-content: center;
+        flex-wrap: wrap;
+        gap: 7px clamp(8px, .75vw, 12px);
+        overflow: visible;
+        white-space: normal;
+        font-size: clamp(10.5px, .86vw, 12px);
+        line-height: 1.25;
+      }
+      .nav-links a { flex: 0 0 auto; }
+      .nav-cta { flex: 0 0 auto; white-space: nowrap; padding: 10px 13px; font-size: 12px; }
+      .mobile-nav-cta { display: none !important; }
+    }
+    @media (min-width: 681px) and (max-width: 1050px) {
+      .nav {
+        min-height: 0;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px 14px;
+        padding: 12px 0;
+      }
+      .brand { order: 1; }
+      .nav-cta { order: 2; display: inline-flex; margin-left: auto; white-space: nowrap; }
+      .menu-toggle { display: none; }
+      .nav-links {
+        order: 3;
+        flex: 1 0 100%;
+        width: 100%;
+        max-width: none;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 9px 18px;
+        overflow: visible;
+        white-space: normal;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+      .mobile-nav-cta { display: none !important; }
+    }
+    @media (max-width: 680px) {
+      .nav { min-height: 68px; }
+      .menu-toggle {
+        display: inline-grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border-radius: 12px;
+        color: #ffe2ae;
+        font-size: 27px;
+        cursor: pointer;
+      }
+      .menu-toggle:focus-visible { outline: 3px solid #ffd36f; outline-offset: 2px; }
+      .nav-cta { display: none; }
+      .nav-links {
+        top: 67px;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+        padding: 12px 17px 18px;
+        gap: 3px;
+        background: #271b1d;
+        color: #fff1d6;
+        border-bottom: 3px solid #e24a32;
+        box-shadow: 0 16px 30px rgba(20, 10, 12, .32);
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a {
+        display: block;
+        width: 100%;
+        padding: 12px 13px;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 239, 210, .13);
+        border-radius: 8px;
+        color: #fff1d6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 16px;
+        font-weight: 750;
+        line-height: 1.35;
+        letter-spacing: .01em;
+        white-space: normal;
+      }
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        color: #ffd36f;
+        background: rgba(255, 255, 255, .08);
+        outline: none;
+      }
+      .nav-links .mobile-nav-cta {
+        display: block;
+        margin-top: 9px;
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 10px;
+        background: #d83a2e;
+        color: #fff;
+        text-align: center;
+      }
+      .nav-links .mobile-nav-cta:hover,
+      .nav-links .mobile-nav-cta:focus-visible { background: #b92b24; color: #fff; }
+    }
+
   </style>
 </head>
 <body>
@@ -486,10 +601,12 @@
         <a href="#packages">Форматы отдыха</a>
         <a href="#talks">Наши женщины-специалисты</a>
         <a href="#how">Как это работает</a>
+        <a href="mfc.html">Ресторан MFC</a>
         <a href="matthew.html">Евангелие от Матфея</a>
         <a href="chat.html">Дух православной эмо-школы</a>
         <a href="candle.html">Капелла стальной свечи</a>
         <a href="memorial.html">Мемориал имени Жириновского</a>
+        <a class="mobile-nav-cta" href="#booking">Обсудить отдых ↗</a>
       </nav>
       <a class="nav-cta" href="#booking">Обсудить отдых <span aria-hidden="true">↗</span></a>
       <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>

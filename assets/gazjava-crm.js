@@ -207,6 +207,15 @@
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'site_content' }, payload => {
           onEvent({ type: 'site_content_changed', payload });
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'mfc_orders' }, payload => {
+          onEvent({ type: 'mfc_order_changed', payload });
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'mfc_menu_categories' }, payload => {
+          onEvent({ type: 'mfc_menu_changed', payload });
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'mfc_menu_items' }, payload => {
+          onEvent({ type: 'mfc_menu_changed', payload });
         });
       signal?.addEventListener('abort', () => { db.removeChannel(channel); }, { once: true });
       return new Promise((resolve, reject) => {

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241a1e">
+  <title>MFC — ресторан быстрого питания</title>
+  <meta name="description" content="Меню и заказ блюд MFC — ресторан быстрого питания ООО «Газява».">
+  <style>
+    :root{--ink:#2c2424;--muted:#786b61;--paper:#fff8eb;--cream:#f3e5c9;--red:#d83a2e;--gold:#e8b866;--dark:#241a1e;--line:rgba(65,42,37,.15);--shadow:0 18px 48px rgba(49,31,29,.13)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7efdf;color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}.container{width:min(1160px,calc(100% - 36px));margin:auto}
+    .topbar{position:sticky;top:0;z-index:10;background:rgba(36,26,30,.97);color:#fff1d6;border-bottom:3px solid var(--red);backdrop-filter:blur(12px)}.topbar-in{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.02em}.brand img{width:42px;height:42px;padding:3px;border-radius:9px;background:#fff;object-fit:contain}.top-links{display:flex;align-items:center;gap:20px;font-size:13px;font-weight:700;color:#f5d9ae}.top-links a:hover{color:#ffd36f}.top-cta{padding:10px 15px;border-radius:9px;background:var(--red);color:white;font-weight:850;font-size:12px}
+    .hero{position:relative;overflow:hidden;padding:70px 0 64px;background:radial-gradient(circle at 85% 20%,rgba(232,184,102,.22),transparent 30%),linear-gradient(130deg,#2c2025,#59312d 65%,#302128);color:#fff0d4}.hero:after{content:"MFC";position:absolute;right:4%;bottom:-70px;font-size:clamp(170px,30vw,360px);line-height:1;font-weight:1000;letter-spacing:-.1em;color:rgba(255,230,174,.045);pointer-events:none}.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;gap:42px;align-items:center}.kicker{color:#f3bd65;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.2em}.hero h1{max-width:760px;margin:12px 0 17px;font-size:clamp(46px,7vw,82px);line-height:.98;letter-spacing:-.055em}.hero h1 em{color:var(--gold);font-style:normal}.hero p{max-width:650px;margin:0;color:#e3c9ad;font-size:16px}.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border:0;border-radius:10px;font-weight:850;font-size:13px}.btn-red{background:var(--red);color:#fff}.btn-cream{background:#ffedc8;color:#412d2c}.hero-stamp{justify-self:end;width:min(290px,100%);aspect-ratio:1;border:2px dashed #e8ba6e;border-radius:50%;display:grid;place-items:center;text-align:center;transform:rotate(7deg);color:#f5d28f;padding:28px}.hero-stamp strong{font-size:clamp(46px,8vw,72px);line-height:.9}.hero-stamp span{font-size:11px;letter-spacing:.17em;font-weight:900}
+    .section{padding:62px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:25px}.section-head h2{margin:6px 0 0;font-size:clamp(31px,4vw,47px);line-height:1.05;letter-spacing:-.04em;color:#3b2729}.section-head p{max-width:530px;margin:0;color:var(--muted);font-size:13px}.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.staff-card{display:grid;grid-template-columns:190px 1fr;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}.staff-card img{display:block;width:100%;height:100%;min-height:220px;object-fit:contain;object-position:center;background:#f1e5d2}.staff-copy{align-self:center;padding:22px}.staff-role{font-size:10px;text-transform:uppercase;letter-spacing:.16em;font-weight:900;color:#a64838}.staff-copy h3{margin:7px 0;font-size:24px;color:#382528}.staff-copy p{margin:0;color:var(--muted);font-size:13px}
+    .menu-section{background:#ead2a9}.menu-note{max-width:720px;color:#665044;font-size:13px;margin:-12px 0 22px}.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.menu-card{overflow:hidden;border:1px solid rgba(70,44,37,.14);border-radius:15px;background:#fff8eb;box-shadow:0 10px 26px rgba(70,38,28,.08)}.menu-card-image{height:150px;display:grid;place-items:center;background:linear-gradient(135deg,#40272b,#77433a);color:#f3c76f;font-size:56px;overflow:hidden}.menu-card-image img{width:100%;height:100%;object-fit:cover}.menu-card-body{padding:16px}.menu-card h3{margin:0 0 6px;font-size:18px;color:#412b2d}.menu-card p{min-height:42px;margin:0;color:#78695f;font-size:12px}.menu-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}.price{font-size:19px;font-weight:950;color:#a2372e;white-space:nowrap}.add-btn{padding:9px 13px;border:0;border-radius:8px;background:#322328;color:#fff0d4;font-size:12px;font-weight:850}.add-btn:hover{background:#a8322a}.category-title{display:flex;align-items:center;gap:11px;margin:33px 0 15px;font-size:22px;color:#422d2d}.category-title:after{content:"";height:1px;flex:1;background:rgba(65,42,37,.2)}
+    .order-section{background:#38252a;color:#fff0d4}.order-section .section-head h2{color:#fff0d4}.order-section .section-head p{color:#d8bda2}.order-layout{display:grid;grid-template-columns:1fr .85fr;gap:20px;align-items:start}.cart-panel,.order-form-panel{padding:22px;border:1px solid rgba(255,236,205,.18);border-radius:16px;background:rgba(255,248,235,.07)}.cart-panel h3,.order-form-panel h3{margin:0 0 15px;font-size:20px;color:#ffdfa0}.cart-empty{padding:25px 0;color:#d0b59b;font-size:13px;text-align:center}.cart-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,236,205,.13)}.cart-row strong{display:block;font-size:13px}.cart-row small{color:#d0b59b}.qty-controls{display:flex;align-items:center;gap:8px}.qty-controls button{width:27px;height:27px;border:1px solid rgba(255,236,205,.28);border-radius:7px;background:transparent;color:#ffe4ae;font-weight:900}.cart-total[hidden],#mfcAddressWrap[hidden]{display:none!important}.cart-total{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:13px;border-top:1px solid rgba(255,236,205,.22);font-size:17px;font-weight:900}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:6px;margin:10px 0}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#edcfab;font-weight:800}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid rgba(255,237,210,.25);border-radius:9px;background:#fff8eb;color:#322528;outline:none}.field textarea{min-height:76px;resize:vertical}.consent{display:flex;gap:9px;align-items:flex-start;margin:12px 0;color:#d6bda5;font-size:11px}.consent input{margin-top:3px;accent-color:var(--red)}.submit-order{width:100%;margin-top:8px}.submit-order:disabled{opacity:.55;cursor:not-allowed}.form-message{display:none;margin-top:12px;padding:11px;border-radius:9px;background:#fff0cf;color:#432a2b;font-size:12px}.form-message.error{display:block;background:#f9ded8;color:#802c27}.form-message.success{display:block;background:#e4f2df;color:#2d5a39}.order-legal{margin:13px 0 0;color:#c3a78e;font-size:10px;line-height:1.5}
+    footer{padding:26px 0;background:#241a1e;color:#c7a98f;font-size:11px;border-top:3px solid var(--red)}.footer-in{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-in a{color:#ffe0a2}.loading{padding:32px;text-align:center;color:#756257;border:1px dashed rgba(70,44,37,.3);border-radius:13px}.empty-menu{grid-column:1/-1;padding:35px;text-align:center;border-radius:13px;background:rgba(255,248,235,.65);color:#725c50}.empty-menu strong{display:block;margin-bottom:5px;color:#432a2b;font-size:16px}
+    @media(max-width:850px){.hero-grid{grid-template-columns:1fr .55fr;gap:20px}.staff-card{grid-template-columns:145px 1fr}.menu-grid{grid-template-columns:repeat(2,1fr)}.order-layout{grid-template-columns:1fr}}
+    @media(max-width:620px){.topbar-in{min-height:62px}.top-links{gap:10px;font-size:11px}.top-links a:nth-child(2){display:none}.hero{padding:50px 0 42px}.hero-grid{grid-template-columns:1fr}.hero-stamp{justify-self:start;width:135px;margin-top:22px;padding:12px}.hero-stamp strong{font-size:34px}.hero-stamp span{font-size:8px}.section{padding:43px 0}.section-head{display:block}.section-head p{margin-top:12px}.staff-grid{grid-template-columns:1fr}.staff-card{grid-template-columns:118px 1fr;min-height:190px}.staff-card img{min-height:190px}.staff-copy{padding:14px}.staff-copy h3{font-size:18px}.staff-copy p{font-size:11px}.menu-grid{grid-template-columns:1fr}.menu-card{display:grid;grid-template-columns:112px 1fr}.menu-card-image{height:100%;min-height:155px;font-size:38px}.menu-card-body{padding:13px}.menu-card h3{font-size:16px}.menu-card p{min-height:0}.menu-card-foot{align-items:flex-start;flex-direction:column;margin-top:11px}.add-btn{width:100%}.cart-panel,.order-form-panel{padding:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.container{width:min(100% - 28px,1160px)}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="container topbar-in">
+    <a class="brand" href="index.html"><img src="assets/logo-gazjava.png" alt="Газява"><span>ООО «Газява» · MFC</span></a>
+    <nav class="top-links" aria-label="Навигация ресторана"><a href="index.html">Главная</a><a href="#staff">Наша команда</a><a href="#menu">Меню</a><a class="top-cta" href="#order">Сделать заказ</a></nav>
+  </div></header>
+  <main>
+    <section class="hero"><div class="container hero-grid">
+      <div><div class="kicker">Ресторан быстрого питания</div><h1>Встречайте <em>MFC</em></h1><p>Отдельное меню ресторана быстрого питания ООО «Газява». Выбирайте позиции из актуального меню и отправляйте заказ — он поступит сотрудникам в CRM.</p><div class="hero-actions"><a class="btn btn-red" href="#menu">Открыть меню ↓</a><a class="btn btn-cream" href="#order">Перейти к заказу</a></div></div>
+      <div class="hero-stamp"><div><strong>MFC</strong><br><span>БЫСТРО · ВКУСНО · ПО ДЕЛУ</span></div></div>
+    </div></section>
+
+    <section class="section" id="staff"><div class="container">
+      <div class="section-head"><div><div class="kicker">Люди MFC</div><h2>Наша команда</h2></div><p>Знакомьтесь с сотрудниками ресторана.</p></div>
+      <div class="staff-grid">
+        <article class="staff-card"><img src="assets/mfc-chef.webp" alt="Наш повар" loading="lazy"><div class="staff-copy"><div class="staff-role">Кухня MFC</div><h3>Наш повар</h3><p>Отвечает за блюда и кухонную атмосферу ресторана.</p></div></article>
+        <article class="staff-card"><img src="assets/mfc-bartender-cashier.webp" alt="Наш бармен-кассир" loading="lazy"><div class="staff-copy"><div class="staff-role">Бар и касса</div><h3>Наш бармен-кассир</h3><p>Помогает с заказом и встречает гостей у стойки.</p></div></article>
+      </div>
+    </div></section>
+
+    <section class="section menu-section" id="menu"><div class="container">
+      <div class="section-head"><div><div class="kicker">MFC · меню</div><h2>Выбирайте, что по душе</h2></div><p>Здесь отображаются только опубликованные и доступные позиции. Актуальные названия и цены загружаются из общей базы ресторана.</p></div>
+      <p class="menu-note">Наличие позиций и стоимость определяются меню, которое ведёт администратор в CRM.</p>
+      <div id="mfcMenu" class="loading" aria-live="polite">Загружаем меню MFC…</div>
+    </div></section>
+
+    <section class="section order-section" id="order"><div class="container">
+      <div class="section-head"><div><div class="kicker">Оформление</div><h2>Ваш заказ</h2></div><p>Отправленный заказ появится в CRM MFC. Сотрудник сможет принять его и обновлять статус обработки.</p></div>
+      <div class="order-layout">
+        <div class="cart-panel"><h3>Корзина</h3><div id="mfcCart" class="cart-empty">Пока ничего не добавлено. Выберите блюда в меню.</div><div id="mfcCartTotal" class="cart-total" hidden><span>Итого</span><strong id="mfcTotalValue">0 ₽</strong></div></div>
+        <div class="order-form-panel"><h3>Контактные данные</h3>
+          <form id="mfcOrderForm">
+            <div class="form-grid">
+              <div class="field"><label for="mfcCustomerName">Ваше имя</label><input id="mfcCustomerName" name="name" minlength="2" maxlength="100" autocomplete="name" required></div>
+              <div class="field"><label for="mfcPhone">Телефон</label><input id="mfcPhone" name="phone" type="tel" maxlength="60" autocomplete="tel" required></div>
+              <div class="field full"><label for="mfcOrderType">Получение заказа</label><select id="mfcOrderType" name="orderType"><option value="pickup">Самовывоз</option><option value="delivery">Доставка</option></select></div>
+              <div class="field full" id="mfcAddressWrap" hidden><label for="mfcAddress">Адрес доставки</label><input id="mfcAddress" name="address" maxlength="500" autocomplete="street-address" placeholder="Улица, дом, квартира"></div>
+              <div class="field full"><label for="mfcComment">Комментарий к заказу</label><textarea id="mfcComment" name="comment" maxlength="1000" placeholder="Пожелания к заказу (необязательно)"></textarea></div>
+            </div>
+            <label class="consent"><input id="mfcConsent" type="checkbox" required><span>Согласен на обработку контактных данных для оформления и обработки заказа.</span></label>
+            <button class="btn btn-red submit-order" id="mfcSubmitBtn" type="submit">Отправить заказ в MFC</button>
+            <div class="form-message" id="mfcOrderMessage" role="status" aria-live="polite"></div>
+            <p class="order-legal">Оплата на сайте не производится. Заказ будет передан сотрудникам ресторана для подтверждения. Условия доставки и окончательное время получения согласуются с сотрудником.</p>
+          </form>
+        </div>
+      </div>
+    </div></section>
+  </main>
+  <footer><div class="container footer-in"><span>ООО «Газява» · Ресторан быстрого питания MFC</span><span><a href="crm.html">Вход для сотрудников</a> · <a href="index.html">На главную</a></span></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/gazjava-mfc.js?v=1"></script>
+</body>
+</html>
